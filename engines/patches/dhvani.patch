@@ -1,8 +1,110 @@
+diff --git a/src/phonetic_synthesizer_bn.c b/src/phonetic_synthesizer_bn.c
+index f603911..f1204f5 100644
+--- a/src/phonetic_synthesizer_bn.c
++++ b/src/phonetic_synthesizer_bn.c
+@@ -586,7 +586,7 @@ char *generate_phonetic_script_bn(unsigned short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 	;
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0B66-0x0B6F : Bengali numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -662,7 +662,7 @@ char *generate_phonetic_script_bn(unsigned short *word, int size)
+ char *bn_spellNumbers(unsigned short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char)), *num = NULL;
++	char *final = (char *)calloc(4096, sizeof(char)), *num = NULL;
+ 	char *numchar = NULL;
+ 	final[0] = '\0';
+ 	unsigned short  *decimal = (unsigned short *)malloc(2 *
+@@ -687,7 +687,7 @@ char *bn_spellNumbers(unsigned short *word, int start, int end)
+ 
+ char *bn_parseMiscellaneous(unsigned short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -749,8 +749,8 @@ char *bn_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt = 0;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -966,7 +966,7 @@ char *bn_replacenum(unsigned short *s, int size)
+ 	int i, j;
+ 	char *numchar;
+ 	i = 0;
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x09E6 && s[i] <= 0x09EF)	/* if in range of Bengali numbers */
+ 			numchar[i] = ((s[i] - 0x09E6) == '\0') ? '0' : (s[i] - 0x0B66);	/* subtract offset */
+diff --git a/src/phonetic_synthesizer_gu.c b/src/phonetic_synthesizer_gu.c
+index d6ead93..8df61f5 100644
+--- a/src/phonetic_synthesizer_gu.c
++++ b/src/phonetic_synthesizer_gu.c
+@@ -615,7 +615,7 @@ char *generate_phonetic_script_gu(unsigned short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0D66-0x0D6F : Malayalam numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -696,7 +696,7 @@ char *generate_phonetic_script_gu(unsigned short *word, int size)
+ char *gu_spellNumbers(unsigned short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char));
++	char *final = (char *)calloc(4096, sizeof(char));
+ 	char *num = NULL, *numchar = NULL;
+ 	final[0] = '\0';
+ 	unsigned short *decimal = (unsigned short *)malloc(2 *
+@@ -721,7 +721,7 @@ char *gu_spellNumbers(unsigned short *word, int start, int end)
+ 
+ char *gu_parseMiscellaneous(unsigned short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -781,8 +781,8 @@ char *gu_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -1000,7 +1000,7 @@ char *gu_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0D66 && s[i] <= 0x0D6F)	/* if in range of gujarati numbers */
+ 			numchar[i] = ((s[i] - 0x0D66) == '\0') ? '0' : (s[i] - 0x0D66);	/* subtract offset */
 diff --git a/src/phonetic_synthesizer_hi.c b/src/phonetic_synthesizer_hi.c
-index 2ac76f9..f8398b2 100644
+index 2ac76f9..bbd2eb7 100644
 --- a/src/phonetic_synthesizer_hi.c
 +++ b/src/phonetic_synthesizer_hi.c
-@@ -574,7 +574,7 @@ It then outputs the phonetic description.
+@@ -574,14 +574,14 @@ It then outputs the phonetic description.
  
  char *generate_phonetic_script_hi(unsigned short *word, int size)
  {
@@ -11,11 +113,200 @@ index 2ac76f9..f8398b2 100644
  	unsigned char template[1000];
  	unsigned char subtemplate1[1000];
  	char *phon[2000];
+ 	int i, arrsz, special, start = 0;
+ 	int digits[200];
+ 	int *pos = (int *)malloc(100 * sizeof(int));
+-	char *final = (char *)malloc(1000 * sizeof(char));
++	char *final = (char *)calloc(8192, sizeof(char));
+ 	final[0] = '\0';
+ 
+ 	if (word[0] >= 0x0966 && word[0] <= 0x096F) {	/* Number ? */
+diff --git a/src/phonetic_synthesizer_kn.c b/src/phonetic_synthesizer_kn.c
+index 9b459c8..94abce2 100644
+--- a/src/phonetic_synthesizer_kn.c
++++ b/src/phonetic_synthesizer_kn.c
+@@ -93,7 +93,7 @@ char *generate_phonetic_script_kn(short *word, int size)
+ {
+ 	int j = 0;
+ 	char *final;
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0CE6-0x0CEF : Kannada numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -120,7 +120,7 @@ char *kn_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0CE6 && s[i] <= 0x0CEF)	/* if in range of kannada numbers */
+ 			numchar[i] = ((s[i] - 0x0CE6) == '\0') ? '0' : (s[i] - 0x0CE6);	/* subtract offset */
+@@ -183,7 +183,7 @@ int kn_replace(unsigned short *s, int size)
+ 	int k, j = 0;
+ 	for (k = 0; k < size; k++) {
+ 		word[k] = malloc(sizeof *((word[k])));
+-		word[k] = alph[s[k] - base];
++		if (s[k] >= base && s[k] < base + 128) word[k] = alph[s[k] - base]; else word[k] = "";
+ 	}
+ 	for (k = 0; k < size; k++) {
+ 		if (isvowel(word[k])) {
+@@ -290,8 +290,8 @@ char *kn_breakit(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -487,7 +487,7 @@ char *kn_parsenum(char *numstr)
+ 	int place, i, inr;
+ 	char *number, *tmp;
+ 	place = strlen(numstr);
+-	number = (char *)malloc(100 * sizeof(char));
++	number = (char *)calloc(4096, sizeof(char));
+ 	number[0] = '\0';
+ 	tmp = (char *)malloc(20 * sizeof(char));
+ 
+@@ -501,7 +501,7 @@ char *kn_parsenum(char *numstr)
+ 			strcat(number, " k12 tt3 ");
+ 			inr = 1;
+ 		} else if (place - i == 8) {
+-			strcat(number, singles[numstr[i] - 0]);
++			strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 			strcat(number, " k12 tt3 ");
+ 		} else if (place - i == 7) {
+ 			strncpy(tmp, numstr + i, 2);
+@@ -519,10 +519,10 @@ char *kn_parsenum(char *numstr)
+ 			if (numstr[i + 1] == '0' && numstr[i + 2] == '0'
+ 			    && numstr[i + 3] == '0' && numstr[i + 4] == '0'
+ 			    && numstr[i + 5] == '0') {
+-				strcat(number, singles[numstr[i] - 0]);
++				strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				strcat(number, " l1 kHsh1 ");
+ 			} else {
+-				strcat(number, singles[numstr[i] - 0]);
++				strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				strcat(number, " l1 kHsh1 d1 ");
+ 			}
+ 		} else if (place - i == 5) {
+@@ -540,38 +540,38 @@ char *kn_parsenum(char *numstr)
+ 		} else if (place - i == 4) {
+ 			if (numstr[i + 1] == '0' && numstr[i + 2] == '0'
+ 			    && numstr[i + 3] == '0') {
+-				strcat(number, singles[numstr[i] - 0]);
++				strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				strcat(number, " s2 v3 r1 ");
+ 			} else {
+-				strcat(number, singles[numstr[i] - 0]);
++				strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				strcat(number, " s2 v3 r1 d1 ");
+ 			}
+ 		} else if (place - i == 3) {
+ 			if (numstr[i + 1] == '0' && numstr[i + 2] == '0') {
+-				strcat(number, hundreds[numstr[i] - 0]);
++				strcat(number, hundreds[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				number[strlen(number) - 1] = '5';
+ 				inr = 2;
+ 			} else if (numstr[i + 1] == 0) {
+-				strcat(number, hundreds[numstr[i] - 0]);
++				strcat(number, hundreds[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				inr = 1;
+ 			} else {
+-				strcat(number, hundreds[numstr[i] - 0]);
++				strcat(number, hundreds[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 			}
+ 			strcat(number, " ");
+ 		} else if (place - i == 2) {
+ 			if (numstr[i] == '1') {
+-				strcat(number, teens[numstr[i + 1] - 0]);
++				strcat(number, teens[((numstr[i + 1] >= '0' && numstr[i + 1] <= '9') ? (numstr[i + 1] - '0') : ((numstr[i + 1] >= 0 && numstr[i + 1] <= 9) ? numstr[i + 1] : 0))]);
+ 				inr = 1;
+ 			} else if (numstr[i + 1] == '0') {
+-				strcat(number, tens[numstr[i] - 0]);
++				strcat(number, tens[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 				number[strlen(number) - 1] = '5';
+ 				inr = 1;
+ 			} else {
+-				strcat(number, tens[numstr[i] - 0]);
++				strcat(number, tens[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 			}
+ 			strcat(number, " ");
+ 		} else if (place - i == 1) {
+-			strcat(number, singles[numstr[i] - 0]);
++			strcat(number, singles[((numstr[i] >= '0' && numstr[i] <= '9') ? (numstr[i] - '0') : ((numstr[i] >= 0 && numstr[i] <= 9) ? numstr[i] : 0))]);
+ 			strcat(number, " ");
+ 		}
+ 		i += inr;
+diff --git a/src/phonetic_synthesizer_ml.c b/src/phonetic_synthesizer_ml.c
+index 6cd9a48..eda86d2 100644
+--- a/src/phonetic_synthesizer_ml.c
++++ b/src/phonetic_synthesizer_ml.c
+@@ -608,7 +608,7 @@ char *generate_phonetic_script_ml(unsigned short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	/*check for number. 0x0D66-0x0D6F : Malayalam numbers
+ 	   0x30 to 0x39 : ASCII numbers */
+@@ -687,7 +687,7 @@ char *ml_spellNumbers(unsigned short *word, int start, int end)
+ {
+ 	int i;
+ 	unsigned short *decimal;
+-	char *final = (char *)malloc(100 * sizeof(char));
++	char *final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	decimal = (unsigned short *)malloc(2 * sizeof(unsigned short));
+ 
+@@ -705,7 +705,7 @@ char *ml_spellNumbers(unsigned short *word, int start, int end)
+ 
+ char *ml_parseMiscellaneous(unsigned short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -767,8 +767,8 @@ char *ml_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -990,7 +990,7 @@ char *ml_parsenum(char *numstr)
+ 	int place;
+ 	char *number, *tmp;
+ 	place = strlen(numstr);
+-	number = (char *)malloc(100 * sizeof(char));
++	number = (char *)calloc(4096, sizeof(char));
+ 	tmp = (char *)malloc(20 * sizeof(char));
+ 	number[0] = '\0';
+ 	for (i = 0; i < place; i++) {
+@@ -1151,7 +1151,7 @@ char *ml_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0D66 && s[i] <= 0x0D6F)	/* if in range of malayalam numbers */
+ 			numchar[i] = ((s[i] - 0x0D66) == '\0') ? '0' : (s[i] - 0x0D66);	/* subtract offset */
 diff --git a/src/phonetic_synthesizer_mr.c b/src/phonetic_synthesizer_mr.c
-index f21989f..d470fe7 100644
+index f21989f..d7e2a1b 100644
 --- a/src/phonetic_synthesizer_mr.c
 +++ b/src/phonetic_synthesizer_mr.c
-@@ -558,7 +558,7 @@ It then outputs the phonetic description.
+@@ -558,14 +558,14 @@ It then outputs the phonetic description.
  
  char *generate_phonetic_script_mr(unsigned short *word, int size)
  {
@@ -24,6 +315,14 @@ index f21989f..d470fe7 100644
  	unsigned char template[1000];
  	unsigned char subtemplate1[1000];
  	char *phon[2000];
+ 	int i, arrsz, special, start = 0;
+ 	int digits[200];
+ 	int *pos = (int *)malloc(100 * sizeof(int));
+-	char *final = (char *)malloc(1000 * sizeof(char));
++	char *final = (char *)calloc(8192, sizeof(char));
+ 	final[0] = '\0';
+ 	if (word[0] >= 0x0966 && word[0] <= 0x096F) {	/* Number ? */
+ 		arrsz = mr_replacenum(word, digits, size);
 @@ -573,7 +573,7 @@ char *generate_phonetic_script_mr(unsigned short *word, int size)
  	} else {		/* Word ? */
  
@@ -51,11 +350,122 @@ index f21989f..d470fe7 100644
  	test[0] = '\0';
  	for (i = start; i < size; i++) {	/* Traverse the input word  */
  		j = 0;
+diff --git a/src/phonetic_synthesizer_or.c b/src/phonetic_synthesizer_or.c
+index 0a547b1..224de42 100644
+--- a/src/phonetic_synthesizer_or.c
++++ b/src/phonetic_synthesizer_or.c
+@@ -614,7 +614,7 @@ char *generate_phonetic_script_or(short *word, int size)
+ 	char *final, *script = NULL;
+ 	int arrsz;
+ 	int i = 0;;
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0B66-0x0B6F : Malayalam numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -692,10 +692,10 @@ char *generate_phonetic_script_or(short *word, int size)
+ char *or_spellNumbers(short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char));
+-	char *num = NULL, numchar = NULL;
++	char *final = (char *)calloc(4096, sizeof(char));
++	char *num = NULL, *numchar = NULL;
+ 	final[0] = '\0';
+-	char *decimal = (char *)malloc(100 * sizeof(char));
++	char *decimal = (char *)calloc(4096, sizeof(char));
+ 
+ 	for (i = start; i < end; i++) {
+ 		decimal[0] = word[i];
+@@ -715,7 +715,7 @@ char *or_spellNumbers(short *word, int start, int end)
+ 
+ char *or_parseMiscellaneous(short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -775,8 +775,8 @@ char *or_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -995,7 +995,7 @@ char *or_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0B66 && s[i] <= 0x0B6F)	/* if in range of malayalam numbers */
+ 			numchar[i] = ((s[i] - 0x0B66) == '\0') ? '0' : (s[i] - 0x0B66);	/* subtract offset */
+diff --git a/src/phonetic_synthesizer_pa.c b/src/phonetic_synthesizer_pa.c
+index b36b4f7..93ec2ba 100644
+--- a/src/phonetic_synthesizer_pa.c
++++ b/src/phonetic_synthesizer_pa.c
+@@ -615,7 +615,7 @@ char *generate_phonetic_script_pa(short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 	;
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0A66-0x0A6F : Malayalam numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -690,10 +690,10 @@ char *generate_phonetic_script_pa(short *word, int size)
+ char *pa_spellNumbers(short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char));
++	char *final = (char *)calloc(4096, sizeof(char));
+ 	char *num = NULL, *numchar = NULL;
+ 	final[0] = '\0';
+-	char *decimal = (char *)malloc(100 * sizeof(char));
++	char *decimal = (char *)calloc(4096, sizeof(char));
+ 
+ 	for (i = start; i < end; i++) {
+ 		decimal[0] = word[i];
+@@ -713,7 +713,7 @@ char *pa_spellNumbers(short *word, int start, int end)
+ 
+ char *pa_parseMiscellaneous(short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -772,8 +772,8 @@ char *pa_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -988,7 +988,7 @@ char *pa_replacenum(unsigned short *s, int size)
+ 	int i, j;
+ 	char *numchar;
+ 	i = 0;
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0A66 && s[i] <= 0x0A6F)	/* if in range of malayalam numbers */
+ 			numchar[i] = ((s[i] - 0x0A66) == '\0') ? '0' : (s[i] - 0x0A66);	/* subtract offset */
 diff --git a/src/phonetic_synthesizer_ps.c b/src/phonetic_synthesizer_ps.c
-index f2acfeb..32c07f2 100644
+index f2acfeb..ae60edd 100644
 --- a/src/phonetic_synthesizer_ps.c
 +++ b/src/phonetic_synthesizer_ps.c
-@@ -347,7 +347,7 @@ It then outputs the phonetic description.
+@@ -347,14 +347,14 @@ It then outputs the phonetic description.
  
  char *generate_phonetic_script_ps(unsigned short *word, int size)
  {
@@ -64,6 +474,14 @@ index f2acfeb..32c07f2 100644
  	unsigned char template[1000];
  	unsigned char subtemplate1[1000];
  	char *phon[2000];
+ 	int i, arrsz, special, start = 0;
+ 	int digits[200];
+ 	int *pos = (int *)malloc(100 * sizeof(int));
+-	char *final = (char *)malloc(1000 * sizeof(char));
++	char *final = (char *)calloc(8192, sizeof(char));
+ 	final[0] = '\0';
+ 	if (word[0] >= 0x0966 && word[0] <= 0x096F) {	/* Number ? */
+ 		arrsz = ps_replacenum(word, digits, size);
 @@ -362,7 +362,7 @@ char *generate_phonetic_script_ps(unsigned short *word, int size)
  	} else {		/* Word ? */
  
@@ -91,6 +509,132 @@ index f2acfeb..32c07f2 100644
  	test[0] = '\0';
  	for (i = start; i < size; i++) {	/* Traverse the input word  */
  		j = 0;
+diff --git a/src/phonetic_synthesizer_ta.c b/src/phonetic_synthesizer_ta.c
+index 51e7d40..918a0de 100644
+--- a/src/phonetic_synthesizer_ta.c
++++ b/src/phonetic_synthesizer_ta.c
+@@ -522,7 +522,7 @@ char *generate_phonetic_script_ta(short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0D66-0x0D6F : Tamil numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -598,9 +598,9 @@ char *generate_phonetic_script_ta(short *word, int size)
+ char *ta_spellNumbers(short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char));
++	char *final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+-	char *decimal = (char *)malloc(100 * sizeof(char));
++	char *decimal = (char *)calloc(4096, sizeof(char));
+ 
+ 	for (i = start; i < end; i++) {
+ 		decimal[0] = word[i];
+@@ -616,7 +616,7 @@ char *ta_spellNumbers(short *word, int start, int end)
+ 
+ char *ta_parseMiscellaneous(short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -676,8 +676,8 @@ char *ta_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -900,7 +900,7 @@ char *ta_parsenum(char *numstr)
+ 	int place;
+ 	char *number, *tmp;
+ 	place = strlen(numstr);
+-	number = (char *)malloc(100 * sizeof(char));
++	number = (char *)calloc(4096, sizeof(char));
+ 	tmp = (char *)malloc(20 * sizeof(char));
+ 	number[0] = '\0';
+ 	for (i = 0; i < place; i++) {
+@@ -1061,7 +1061,7 @@ char *ta_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0D66 && s[i] <= 0x0D6F)	/* if in range of malayalam numbers */
+ 			numchar[i] = ((s[i] - 0x0D66) == '\0') ? '0' : (s[i] - 0x0D66);	/* subtract offset */
+diff --git a/src/phonetic_synthesizer_te.c b/src/phonetic_synthesizer_te.c
+index 746730d..b438e74 100644
+--- a/src/phonetic_synthesizer_te.c
++++ b/src/phonetic_synthesizer_te.c
+@@ -615,7 +615,7 @@ char *generate_phonetic_script_te(short *word, int size)
+ 	int arrsz;
+ 	int i = 0;
+ 
+-	final = (char *)malloc(100 * sizeof(char));
++	final = (char *)calloc(4096, sizeof(char));
+ 	final[0] = '\0';
+ 	//check for number. 0x0C66-0x0C6F : Malayalam numbers
+ 	//0x30 to 0x39 : ASCII numbers
+@@ -691,9 +691,9 @@ char *generate_phonetic_script_te(short *word, int size)
+ char *te_spellNumbers(short *word, int start, int end)
+ {
+ 	int i;
+-	char *final = (char *)malloc(100 * sizeof(char)), *num = NULL;
++	char *final = (char *)calloc(4096, sizeof(char)), *num = NULL;
+ 	final[0] = '\0';
+-	char *decimal = (char *)malloc(100 * sizeof(char));
++	char *decimal = (char *)calloc(4096, sizeof(char));
+ 
+ 	for (i = start; i < end; i++) {
+ 		decimal[0] = word[i];
+@@ -712,7 +712,7 @@ char *te_spellNumbers(short *word, int start, int end)
+ 
+ char *te_parseMiscellaneous(short *s, int size)
+ {
+-	char *phoneticScript = (char *)malloc(100 * sizeof(char));
++	char *phoneticScript = (char *)calloc(4096, sizeof(char));
+ 	int i = 0;
+ 	char gap[] = " G3000 ";
+ 	char *englishAlph[26] =
+@@ -772,8 +772,8 @@ char *te_parseword(int last)
+ 	int hf, itr, dcr, prevcv, i, cvflag[50], cvcnt;
+ 	char *syllable, *lsyl, *t_half;
+ 
+-	syllable = (char *)malloc(100 * sizeof(char));
+-	lsyl = (char *)malloc(100 * sizeof(char));
++	syllable = (char *)calloc(4096, sizeof(char));
++	lsyl = (char *)calloc(4096, sizeof(char));
+ 	t_half = (char *)malloc(10 * sizeof(char));
+ 
+ 	strcpy(syllable, " ");
+@@ -993,7 +993,7 @@ char *te_parsenum(char *numstr)
+ 	int place;
+ 	char *number, *tmp;
+ 	place = strlen(numstr);
+-	number = (char *)malloc(100 * sizeof(char));
++	number = (char *)calloc(4096, sizeof(char));
+ 	tmp = (char *)malloc(20 * sizeof(char));
+ 	number[0] = '\0';
+ 	for (i = 0; i < place; i++) {
+@@ -1107,7 +1107,7 @@ char *te_replacenum(unsigned short *s, int size)
+ 	char *numchar;
+ 	i = 0;
+ 
+-	numchar = (char *)malloc(size * sizeof(char));
++	numchar = (char *)calloc(size + 4, sizeof(char));
+ 	while (i < size) {
+ 		if (s[i] >= 0x0C66 && s[i] <= 0x0C6F)	/* if in range of malayalam numbers */
+ 			numchar[i] = ((s[i] - 0x0C66) == '\0') ? '0' : (s[i] - 0x0C66);	/* subtract offset */
 diff --git a/src/synthesizer.c b/src/synthesizer.c
 index 49022e9..aa39709 100644
 --- a/src/synthesizer.c
