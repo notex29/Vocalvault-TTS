@@ -1,0 +1,27 @@
+# Compiled binaries & build artifacts
+*.dll
+*.so
+*.o
+*.a
+*.exe
+build/
+dist/
+third_party/
+*.nvda-addon
+*.zip
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Downloaded / built voice data (fetched via scripts/fetch_sources.py)
+addon/synthDrivers/vocalVault_engines/*-data/
+addon/synthDrivers/vocalVault_engines/mbrola-voices/
+addon/synthDrivers/vocalVault_engines/hts-data/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

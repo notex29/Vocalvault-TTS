@@ -1,0 +1,57 @@
+diff --git a/lib/picopal.c b/lib/picopal.c
+index db05e2b..759a279 100644
+--- a/lib/picopal.c
++++ b/lib/picopal.c
+@@ -69,6 +69,9 @@
+ 
+ #include "picodefs.h"
+ #include "picopal.h"
++#ifdef _WIN32
++#include <windows.h>
++#endif
+ 
+ #ifdef __cplusplus
+ extern "C" {
+@@ -309,7 +312,28 @@ picopal_char picopal_eol(void)
+ picopal_File picopal_fopen (picopal_char filename[], picopal_access_mode mode)
+ {
+     picopal_File res;
+-
++#ifdef _WIN32
++    const wchar_t *wmode = NULL;
++    switch (mode) {
++    case PICOPAL_TEXT_READ:    wmode = L"r";  break;
++    case PICOPAL_TEXT_WRITE:   wmode = L"w";  break;
++    case PICOPAL_BINARY_READ:  wmode = L"rb"; break;
++    case PICOPAL_BINARY_WRITE: wmode = L"wb"; break;
++    default: return (picopal_File) NULL;
++    }
++    int wlen = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)filename, -1, NULL, 0);
++    if (wlen > 0) {
++        wchar_t *wpath = (wchar_t *)malloc((size_t)wlen * sizeof(wchar_t));
++        if (wpath != NULL) {
++            MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, (const char *)filename, -1, wpath, wlen);
++            res = (picopal_File)_wfopen(wpath, wmode);
++            free(wpath);
++            if (res != NULL) {
++                return res;
++            }
++        }
++    }
++#endif
+      switch (mode) {
+      case PICOPAL_TEXT_READ :
+          res = (picopal_File) fopen((char *)filename, (char *)"r");
+diff --git a/lib/picopltf.h b/lib/picopltf.h
+index 2208f7e..ed17685 100644
+--- a/lib/picopltf.h
++++ b/lib/picopltf.h
+@@ -66,7 +66,7 @@
+ #define PICO_PLATFORM_STRING "UnknownPlatform"
+ #endif
+ 
+-#if (PICO_PLATFORM == PICO_MacOSX)
++#if (PICO_PLATFORM == PICO_MacOSX) || (PICO_PLATFORM == PICO_Windows)
+ // MacOS is little endian for now. Not sure if that will change
+ // with MacOS on apple silicon or not.
+ // May add a similar section for windows since it may not have endian.h..

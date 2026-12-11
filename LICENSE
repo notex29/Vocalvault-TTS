@@ -1,0 +1,11 @@
+Vocal Vault (NVDA Add-on & Bridge Layer)
+Copyright (C) 2026 Zakaria Belhadi (Notex29)
+
+The Vocal Vault NVDA driver (`addon/synthDrivers/vocalVault.py`), build scripts,
+and C/C++ bridge wrappers (`engines/bridges/`) are licensed under the GNU
+General Public License v3.0 or later (GPL-3.0-or-later), unless otherwise noted
+in individual source headers.
+
+Each upstream speech synthesis engine and voice dataset fetched by
+`scripts/fetch_sources.py` remains under its own respective open-source or
+Creative Commons license (see `SOURCES.md`).

@@ -1,0 +1,326 @@
+diff --git a/src/phonetic_synthesizer_hi.c b/src/phonetic_synthesizer_hi.c
+index 2ac76f9..f8398b2 100644
+--- a/src/phonetic_synthesizer_hi.c
++++ b/src/phonetic_synthesizer_hi.c
+@@ -574,7 +574,7 @@ It then outputs the phonetic description.
+ 
+ char *generate_phonetic_script_hi(unsigned short *word, int size)
+ {
+-	char *arr[1000], *subarr1[1000];
++	char *arr[1000] = {0}, *subarr1[1000] = {0};
+ 	unsigned char template[1000];
+ 	unsigned char subtemplate1[1000];
+ 	char *phon[2000];
+diff --git a/src/phonetic_synthesizer_mr.c b/src/phonetic_synthesizer_mr.c
+index f21989f..d470fe7 100644
+--- a/src/phonetic_synthesizer_mr.c
++++ b/src/phonetic_synthesizer_mr.c
+@@ -558,7 +558,7 @@ It then outputs the phonetic description.
+ 
+ char *generate_phonetic_script_mr(unsigned short *word, int size)
+ {
+-	char *arr[1000], *subarr1[1000];
++	char *arr[1000] = {0}, *subarr1[1000] = {0};
+ 	unsigned char template[1000];
+ 	unsigned char subtemplate1[1000];
+ 	char *phon[2000];
+@@ -573,7 +573,7 @@ char *generate_phonetic_script_mr(unsigned short *word, int size)
+ 	} else {		/* Word ? */
+ 
+ 		arrsz = mr_replace(word, arr, template, size);	/* Get phonetic description */
+-		special = mr_checkspecial(size, start, pos, arr);	/*check for prefixes */
++		special = mr_checkspecial(arrsz, start, pos, arr);	/*check for prefixes */
+ 		if (special && (size > special)) {	/* prefix, ie 'sub-word' found */
+ 
+ 			while (special && (start <= size)) {
+@@ -589,7 +589,7 @@ char *generate_phonetic_script_mr(unsigned short *word, int size)
+ 					     phon, final);
+ 
+ 				start += special;	/* move the 'pointer' to end of prefix */
+-				special = mr_checkspecial(size, start, pos, arr);	/* check for next prefix  */
++				special = mr_checkspecial(arrsz, start, pos, arr);	/* check for next prefix  */
+ 			}
+ 
+ 			if (start + 1 < size) {	/* word not ended yet  */
+@@ -1071,7 +1071,7 @@ int mr_checkspecial(int size, int start, int *pos, char **arr)
+ 		"end"
+ 	};
+ 	int i, j;
+-	char *test = (char *)malloc((size) * sizeof(char));
++	char *test = (char *)malloc((size * 32 + 64) * sizeof(char));
+ 	test[0] = '\0';
+ 	for (i = start; i < size; i++) {	/* Traverse the input word  */
+ 		j = 0;
+diff --git a/src/phonetic_synthesizer_ps.c b/src/phonetic_synthesizer_ps.c
+index f2acfeb..32c07f2 100644
+--- a/src/phonetic_synthesizer_ps.c
++++ b/src/phonetic_synthesizer_ps.c
+@@ -347,7 +347,7 @@ It then outputs the phonetic description.
+ 
+ char *generate_phonetic_script_ps(unsigned short *word, int size)
+ {
+-	char *arr[1000], *subarr1[1000];
++	char *arr[1000] = {0}, *subarr1[1000] = {0};
+ 	unsigned char template[1000];
+ 	unsigned char subtemplate1[1000];
+ 	char *phon[2000];
+@@ -362,7 +362,7 @@ char *generate_phonetic_script_ps(unsigned short *word, int size)
+ 	} else {		/* Word ? */
+ 
+ 		arrsz = ps_replace(word, arr, template, size);	/* Get phonetic description */
+-		special = ps_checkspecial(size, start, pos, arr);	/*check for prefixes */
++		special = ps_checkspecial(arrsz, start, pos, arr);	/*check for prefixes */
+ 		if (special && (size > special)) {	/* prefix, ie 'sub-word' found */
+ 
+ 			while (special && (start <= size)) {
+@@ -378,7 +378,7 @@ char *generate_phonetic_script_ps(unsigned short *word, int size)
+ 					     phon, final);
+ 
+ 				start += special;	/* move the 'pointer' to end of prefix */
+-				special = ps_checkspecial(size, start, pos, arr);	/* check for next prefix  */
++				special = ps_checkspecial(arrsz, start, pos, arr);	/* check for next prefix  */
+ 			}
+ 
+ 			if (start + 1 < size) {	/* word not ended yet  */
+@@ -852,7 +852,7 @@ int ps_checkspecial(int size, int start, int *pos, char **arr)
+ 		"end"
+ 	};
+ 	int i, j;
+-	char *test = (char *)malloc((size) * sizeof(char));
++	char *test = (char *)malloc((size * 32 + 64) * sizeof(char));
+ 	test[0] = '\0';
+ 	for (i = start; i < size; i++) {	/* Traverse the input word  */
+ 		j = 0;
+diff --git a/src/synthesizer.c b/src/synthesizer.c
+index 49022e9..aa39709 100644
+--- a/src/synthesizer.c
++++ b/src/synthesizer.c
+@@ -100,7 +100,7 @@ int silent = 0;
+ int speed = 0;
+ 
+ /*filenames----------------------------------------------------------------*/
+-char *pathname = STRINGIFY(DATABASEPATH) ;	/*pathname to get to the database directory */
++char pathname[1024] = ".";	/*pathname to get to the database directory */
+ char *output_file;
+ int text_position = 0;
+ 
+@@ -108,17 +108,17 @@ int text_position = 0;
+ t_dhvani_synth_callback *synth_callback_fn = NULL;
+ t_dhvani_audio_callback *audio_callback_fn = NULL;
+ 
+-char cvpathname[50];		/*will store pathname/cv/ */
+-char vcpathname[50];		/*will store pathname/vc/ */
+-char vpathname[50];		/*will store pathname/v/ */
+-char cpathname[50];		/*will store pathname/c/ */
+-char halfspathname[50];		/*will store pathname/halfs/ */
+-char noisepathname[50];		/*will store pathname/noise, used for gap filling */
++char cvpathname[1024];		/*will store pathname/cv/ */
++char vcpathname[1024];		/*will store pathname/vc/ */
++char vpathname[1024];		/*will store pathname/v/ */
++char cpathname[1024];		/*will store pathname/c/ */
++char halfspathname[1024];		/*will store pathname/halfs/ */
++char noisepathname[1024];		/*will store pathname/noise, used for gap filling */
+ 
+-char cvoffsets[50];		/*will store pathname/cvoffsets */
+-char voffsets[50];		/*will store pathname/vcoffsets */
+-char vcoffsets[50];		/*will store pathname/voffsets */
+-char halfsoffsets[50];		/*will store pathname/hoffsets */
++char cvoffsets[1024];		/*will store pathname/cvoffsets */
++char voffsets[1024];		/*will store pathname/vcoffsets */
++char vcoffsets[1024];		/*will store pathname/voffsets */
++char halfsoffsets[1024];		/*will store pathname/hoffsets */
+ 
+ /*array structures containing sound names and features
+ these arrays will store the attributes of the various sounds; these attributes
+@@ -252,7 +252,7 @@ void initialize_pathnames()
+ 	strcpy(noisepathname, pathname);
+ 	strcat(noisepathname, "noise");
+ 
+-	fd = dhvani_fopen(noisepathname, "r");
++	fd = dhvani_fopen(noisepathname, "rb");
+ 	i = 0;
+ 	
+ 	if(fd != NULL) {
+@@ -420,7 +420,7 @@ void readcvoffsets()
+ 	int j = 0;
+ 	int c1, v, k;
+ 
+-	fd = dhvani_fopen(cvoffsets, "r");
++	fd = dhvani_fopen(cvoffsets, "rb");
+ 
+ 	/* while ((c=getc(fd))!='\n') {;};
+ 	   while ((c=getc(fd))!='\n') {;}; */
+@@ -508,7 +508,7 @@ void readvcoffsets()
+ 	int j = 0;
+ 	int c1, v, k;
+ 
+-	fd = dhvani_fopen(vcoffsets, "r");
++	fd = dhvani_fopen(vcoffsets, "rb");
+ 
+ 	while (((c = getc(fd)) != EOF) && (c != '\n')) {
+ 		i = 0;
+@@ -589,7 +589,7 @@ void readvoffsets()
+ 	int j = 0;
+ 	int v;
+ 
+-	fd = dhvani_fopen(voffsets, "r");
++	fd = dhvani_fopen(voffsets, "rb");
+ 
+ 	while (((c = getc(fd)) != EOF) && (c != '\n')) {
+ 		i = 0;
+@@ -626,7 +626,7 @@ void readhoffsets()
+ 	int j = 0;
+ 	int c1, c2, k;
+ 
+-	fd = dhvani_fopen(halfsoffsets, "r");
++	fd = dhvani_fopen(halfsoffsets, "rb");
+ 
+ 	while (((c = getc(fd)) != EOF) && (c != '\n')) {
+ 		i = 0;
+@@ -665,7 +665,7 @@ int getmarks(char *s, unsigned char *outmarks)
+ 	int i = 0;
+ 
+ 	strcat(s, ".gsm.marks");
+-	fd = dhvani_fopen(s, "r");
++	fd = dhvani_fopen(s, "rb");
+ 	while (fread(&outmarks[i], sizeof(outmarks[0]), 1, fd)) {
+ 		i = i + 1;
+ 	};
+@@ -866,15 +866,15 @@ void leftwindow(short *signal, int start, int mid, int end)
+  */
+ char *get_tempfile_name(int type)
+ {
+-	char *tempfile_name;
+-	tempfile_name = (char *)malloc(25);
++	char *tempfile_name = (char *)malloc(512);
+ 	assert(tempfile_name);
+-	/*construct the temperory file name. since this is going to be unique among apps, maked 
+-	   any number  of dhvani instances run parallelly */
++	const char *td = getenv("TEMP");
++	if (!td || !*td) td = getenv("TMP");
++	if (!td || !*td) td = "/tmp";
+ 	if (type == 1) {
+-		sprintf(tempfile_name, "/tmp/dhvani-st%d", getpid());
++		snprintf(tempfile_name, 512, "%s/dhvani-st%d", td, (int)getpid());
+ 	} else {
+-		sprintf(tempfile_name, "/tmp/dhvani%d", getpid());
++		snprintf(tempfile_name, 512, "%s/dhvani%d", td, (int)getpid());
+ 	}
+ 	return tempfile_name;
+ }
+@@ -900,7 +900,7 @@ output(short *signal, int start, int end, int size)
+     if (end < 0) {
+         end = size;
+     };
+-    out_file = dhvani_fopen(get_tempfile_name(1), "a"); /*open it in append mode */
++    out_file = dhvani_fopen(get_tempfile_name(1), "ab"); /*open it in append mode */
+     /*this temp file stores the sound for one unit
+        playback. direct input to alsa omitted because of underrun
+        buffer starvation and thereby causing noises  */
+@@ -955,7 +955,7 @@ int getfile(char *s, short *outarr)
+ 	gsm g;
+ 	FILE *fd;
+ 	strcat(s, ".gsm");
+-	fd = dhvani_fopen(s, "r");
++	fd = dhvani_fopen(s, "rb");
+ 	while (fread(&gsmarr[i], sizeof(gsmarr[0]), 1, fd)) {
+ 		i = i + 1;
+ 	};
+@@ -979,7 +979,7 @@ Processes a cv sound. Steps are explained below.
+ void cvo(struct sndtype type)
+ {
+ 	short signal[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize = 0;
+ 	char tmp[3];
+ 
+@@ -1073,7 +1073,7 @@ Processes a c sound. Just gets and plays out the whole signal.
+ void co(struct sndtype type)
+ {
+ 	short signal[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize;
+ 	char tmp[3];
+ 
+@@ -1091,7 +1091,7 @@ Processes a vc sound. Steps are explained below.
+ void vco(struct sndtype type)
+ {
+ 	short signal[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize;
+ 	char tmp[3];
+ 	int i, j;
+@@ -1200,7 +1200,7 @@ void cvco(struct sndtype type)
+ {
+ 	short signal1[maxsignalsize];
+ 	short signal2[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize1, sigsize2;
+ 	char tmp[3];
+ 
+@@ -1373,7 +1373,7 @@ calls cv setting leftcut=1.
+ void hcvo(struct sndtype type)
+ {
+ 	short signal[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize;
+ 	char tmp[3];
+ 	int start, end;
+@@ -1419,7 +1419,7 @@ calls cvc setting leftcut=1.
+ void hcvco(struct sndtype type)
+ {
+ 	short signal[maxsignalsize];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize;
+ 	char tmp[3];
+ 	int sndindex1;
+@@ -1463,7 +1463,7 @@ Processes v sounds. Just plays out the whole signal.
+ void v(struct sndtype type)
+ {
+ 	short signal[15000];
+-	char fname[100];
++	char fname[2048];
+ 	int sigsize = 0;
+ 	char tmp[3];
+ 	strcpy(fname, vpathname);
+@@ -1656,6 +1656,17 @@ process_sound()
+     process_pitch_tempo(options, get_tempfile_name(1), output_file);
+ #endif
+    
++    if (!silent && options->audio_callback_fn != NULL) {
++        FILE *fp_pcm = fopen(file, "rb");
++        if (fp_pcm) {
++            short pcm_chunk[2048];
++            size_t nread;
++            while ((nread = fread(pcm_chunk, sizeof(short), 2048, fp_pcm)) > 0) {
++                (options->audio_callback_fn)(pcm_chunk, (int)nread);
++            }
++            fclose(fp_pcm);
++        }
++    }
+     if (!silent && options->audio_callback_fn == NULL) {
+ #ifdef WITH_GSTREAMER
+       gstplay(get_tempfile_name(1));
+@@ -1848,7 +1859,7 @@ void speak_text(char *text, int usr_language)
+ 	}
+ 	text_position = 0;
+ 
+-	while (text_position <= length) {
++	while (text_position < length) {
+ 		/* while vaild input */
+ 		letter = utf8_to_utf16_text(text, &text_position);
+ 		if (letter.type == 0) {	/* if ASCII */
+@@ -1899,6 +1910,7 @@ void speak_text(char *text, int usr_language)
+ 						}
+ 					}
+ 				} else {
++				  detected_lang = usr_language;
+ 				  DHVANI_DEBUG("Using the user language option %d\n",
+ 					     usr_language);
+ 				}

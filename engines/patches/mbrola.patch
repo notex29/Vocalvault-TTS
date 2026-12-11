@@ -1,0 +1,13 @@
+diff --git a/LibOneChannel/onechannel.c b/LibOneChannel/onechannel.c
+index 97bb6a2..9600fb6 100644
+--- a/LibOneChannel/onechannel.c
++++ b/LibOneChannel/onechannel.c
+@@ -68,7 +68,7 @@
+ /* Visual C++ behave differently in handling include headers
+  * Also, close_InputFifo isn't accessible by linker since it was explicitly static
+  */
+-#ifdef _MSC_VER
++#if 1
+ #include "fifo.h"
+ #include "input_fifo.h"
+ #include "phonbuff.h"

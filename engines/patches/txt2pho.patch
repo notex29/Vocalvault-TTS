@@ -1,0 +1,14 @@
+diff --git a/src/ascii.h b/src/ascii.h
+index 6ab1021..3cbf123 100644
+--- a/src/ascii.h
++++ b/src/ascii.h
+@@ -131,7 +131,9 @@ inline bool is_ascii_consonant (char ch)
+ ////////////////////////////////////////////////////////////////////////////////////////
+ 
+ //#if defined(__GNUC__)
++#ifndef _WIN32
+ char* strrev(char* str);
++#endif
+ //char *strdup(const char *str);
+ //#endif
+ 
