@@ -1,58 +1,92 @@
 # VocalVault
 
-**VocalVault** is an independent, open-source 64-bit NVDA (2026.1+) speech synthesizer add-on built to preserve classic, discontinued, and legacy text-to-speech engines and keep them genuinely usable on modern Windows.
+**VocalVault** is an open-source 64-bit NVDA (2026.1+) synthesizer add-on that brings classic and legacy text-to-speech engines together into a single synthesizer.
 
-## Why VocalVault Exists
+## Motivation
 
-Speech synthesis has almost fifty years of strange, inventive, and deeply personal history. Long before modern neural voices made every computer sound like the same calm narrator, engineers were squeezing intelligible speech out of 1978 toy chips, 1980 arcade boards, 1982 home computers, 1990s university vocal-tract models, early diphone labs, and 32-bit Windows engines that shaped how generations of blind and visually impaired users experienced computing.
+Speech synthesis has nearly fifty years of history—from 1978 Speak & Spell hardware chips and 1980 arcade boards to 1982 home computers, 1990s physical vocal-tract models, university diphone systems, early mobile voices, and 32-bit Windows engines that generations of screen-reader users relied on.
 
-Most of that history is quietly fading away. Old websites disappear, source trees stop compiling on modern toolchains, and operating systems and screen readers move forward. When NVDA made the necessary move to 64-bit, an entire era of 32-bit synthesizers was left on the other side of the wall—and many of the older hardware and research engines were never even available in NVDA to begin with.
+Over time, old sites vanish, upstream code stops building on current compilers, and platform shifts leave older engines behind. When NVDA moved to 64-bit, 32-bit synthesizers stopped loading in-process, while many older hardware and research engines had never been available in NVDA at all.
 
-VocalVault started from a simple, stubborn idea: if a piece of software or hardware can speak, and there is a clean, honest way to bring it into NVDA, it deserves to live there. Not as a museum exhibit behind glass where you click a recorded MP3 sample and walk away, but as a real, responsive screen-reader synthesizer you can actually use to read your desktop, navigate your browser, and experience decades of speech engineering firsthand.
+VocalVault exists to keep these engines working as usable screen-reader voices on modern Windows. If a speech engine can be compiled for 64-bit Windows or bridged safely without breaking NVDA, it belongs here.
 
-## The Aim of the Project
+## What VocalVault Is
 
-The goal of VocalVault is preservation without friction:
-
-- **One synthesizer, one roof:** Instead of forcing you to install a dozen separate add-ons or constantly open NVDA's synthesizer dialog to jump between eras, VocalVault brings everything into one voice list—from a 1978 Speak & Spell chip and a 1982 Commodore 64 to early Android SVOX Pico, installed 32-bit SAPI 4 voices, and commercial voices you already own.
-- **Built for modern 64-bit NVDA:** Every open-source engine in the catalog is compiled natively for 64-bit Windows, while legacy 32-bit Microsoft SAPI 4 voices run transparently through a built-in out-of-process 32-bit bridge—so you never have to switch synthesizers just to hear your SAPI 4 voices.
-- **Lightweight and respectful of your setup:** The add-on itself stays tiny on purpose. You only download the engines you actually care about via the built-in Resource Downloader, and everything you download or configure lives safely inside your Windows `Documents` folder so future NVDA or VocalVault updates never wipe your collection.
-- **Open, auditable, and community-friendly:** VocalVault is built by an independent developer, not a corporation. Every bridge, emulator, downloader, and translation file is open source so anyone can inspect how it works, verify that nothing shady is happening under the hood, and contribute new translations or improvements.
+- **A living preservation project:** Old speech engines deserve more than an archived audio clip on a forgotten webpage. VocalVault treats them as working tools you can still navigate Windows with today.
+- **Built for curiosity, nostalgia, and history:** Every engine here represents a milestone in how people taught machines to talk—from 1978 toy chips to 1990s university labs and early phone voices.
+- **One home for legacy speech:** Open-source retro chips, installed 32-bit SAPI 4 engines, and commercial voices you already own all live inside a single NVDA voice list.
+- **An independent community project:** Written in the open and welcoming to anyone who wants to audit the code, add translations, or preserve another forgotten voice.
 
 ## What VocalVault Is Not
 
-Clear expectations matter, so here is what VocalVault deliberately is **not**:
+- **Not an add-on where you are supposed to like every voice:** Some engines here are harsh, crunchy, robotic, or absurd by modern standards. History should be preserved as it actually sounded, not polished into something unrecognizable.
+- **Not a replacement for modern neural TTS:** Modern neural voices already handle lifelike narration. VocalVault is about character, formant speed, linguistic preservation, and retro computing history.
+- **Not a piracy distribution:** Commercial TTS engines and voices belong to their publishers. VocalVault never bundles paid DLLs, commercial voice packs, or license workarounds. The Bring Your Own Binaries (BYOB) directory exists strictly for files you already own.
+- **Not a corporate product:** It is an independent project maintained for people who care about screen-reader culture and the history of speech synthesis.
 
-- **It is not a piracy hub or a crack.** Commercial TTS engines and voices are copyrighted work that belong to their respective developers and publishers. VocalVault never bundles paid DLLs, commercial voice packs, or bypassed licenses. The Bring Your Own Binaries (BYOB) system exists strictly as an open-source interoperability layer for voices and engines you already legitimately own.
-- **It is not trying to replace modern neural TTS.** If you want ultra-realistic, human-like narration for long-form reading, modern neural engines do that far better. VocalVault is for people who care about classic formant responsiveness, historical preservation, regional and under-represented open-source engines, retro computing nostalgia, or simply refusing to let great old voices vanish.
-- **It is not a closed-source black box.** An add-on that downloads native binaries and runs a 32-bit bridge should never ask for blind trust. Everything in this repository is open for inspection, and downloaded engine packs are verified with SHA-256 checksums before extraction.
-- **It is not magic for incompatible commercial versions.** With BYOB engines like Voxygen / Baratinoo, VocalVault provides the bridge and handles config cleanup (including Android `.obb@` prefixes when pairing Windows DLLs with Android voice packs you own), but your own engine DLL version still determines which voice formats and codecs it can decode.
-- **It is not an all-or-nothing bloated bundle.** You are never forced to download nearly 100 MB of voices you will never touch just to get a bugfix or try one engine.
+## Supported Open-Source Engines (18 Engines, 63 Voices)
 
-## What Lives Inside the Vault
+**SAM (Commodore 64)** is bundled in the core add-on for immediate speech on first launch. All 18 engines are available on demand through **NVDA Menu -> Tools -> VocalVault Resource Downloader**, hosted on Hugging Face at `https://huggingface.co/datasets/Notex29/vocalvault-engines`.
 
-### 18 Open-Source Engines (63 Voices)
-Available on demand through **NVDA Menu -> Tools -> VocalVault Resource Downloader** (with **SAM** built into the core add-on so NVDA speaks immediately on first launch):
+| Era | Engine | Synthesis Type | Languages / Voices |
+|---|---|---|---|
+| 1978 | **TI TMS5220** | 10-pole LPC-10 chirp chip | English (2 voices: Speak & Spell, TI-99/4A) |
+| 1980 | **Votrax SC-01A** | Analog formant speech chip | English (3 voices: Classic, Arcade, Deep Robot) |
+| 1981 | **SP0256-AL2** | 8-bit allophone LPC chip | English (3 voices) |
+| 1982 | **SAM** | Commodore 64 formant | English (5 voices, built in) |
+| 1991 | **RuTTS (Phonemophone-5)** | Formant | Russian (2 voices) |
+| 1993 | **Recite 1.0** | Unix Klatt formant | English (1 voice) |
+| 1994 | **RSynth** | Klatt formant | English (3 voices) |
+| 1990s | **GnuspeechSA** | Articulatory vocal-tract model | English (3 voices) |
+| 1996 | **MBROLA** | Diphone concatenation | English (3 voices) |
+| 1997 | **AhoTTS** | Diphone / HTS | Basque, Spanish (2 voices) |
+| 1998 | **Hadifix `txt2pho`** | German frontend + MBROLA | German (2 voices) |
+| 1999 | **CMU Flite / Festival** | Diphone / ClusterGen | English (5 voices) |
+| 2001 | **Dhvani** | Diphone | 11 Indic languages & Pashto (11 voices) |
+| 2008 | **Flite+HTS** | HMM statistical | English (2 voices) |
+| 2008 | **Milena** | Polish frontend + MBROLA | Polish (1 voice) |
+| 2009 | **SVOX Pico** | Concatenative / HMM | EN-US, EN-GB, DE, ES, FR, IT (6 voices) |
+| 2009 | **Open JTalk** | HMM statistical | Japanese (2 voices) |
+| 2014 | **NV Speech Player** | Klatt formant + eSpeak-ng | English (4 voices) |
 
-- **1978–1982 (Hardware Chips & 8-Bit):** TI TMS5220 (Speak & Spell / TI-99/4A), Votrax SC-01A (Classic, Arcade, Deep Robot), General Instrument SP0256-AL2, SAM (Commodore 64).
-- **1991–1999 (Workstations, Physical Vocal Tracts & Diphones):** RuTTS / Phonemophone-5 (Russian), Recite 1.0, RSynth, GnuspeechSA (NeXTSTEP), MBROLA, AhoTTS (Basque / Spanish), Hadifix `txt2pho` (German), CMU Flite / Festival.
-- **2001–2014 (Multilingual, HMM & Early Mobile):** Dhvani (11 Indic languages and Pashto), Flite+HTS, Milena (Polish), SVOX Pico (6 languages), Open JTalk (Japanese), NV Speech Player (automatically connected to NVDA's own bundled `espeak.dll` on both installed and portable copies).
+Original authors, licenses, and upstream repositories are documented in `SOURCES.md`.
 
-Full credits, original authors, licenses, and upstream repositories are documented in `SOURCES.md`. Engine packs for the Resource Downloader are hosted publicly on Hugging Face at `https://huggingface.co/datasets/Notex29/vocalvault-engines`.
+## Architecture
 
-### Built-In 32-Bit Microsoft SAPI 4 Bridge
-VocalVault ships with a silent 32-bit COM bridge (`sapi4_bridge32.exe`) that automatically detects installed 32-bit SAPI 4 voices on your system (such as L&H TruVoice, Microsoft Sam, Mike, and Mary, Flextalk, Orpheus, Keynote Gold SAPI 4, or DECtalk SAPI 4) and places them directly inside VocalVault's voice list labeled `(SAPI 4)`. If SAPI 4 is not installed on your PC, the bridge exits immediately and stays out of your way.
+- **Lazy-loaded 64-bit engines:** Each open-source engine is a standalone 64-bit DLL loaded only when selected. Speech is split into clauses, synthesized on a background thread, and streamed to NVDA's `WavePlayer` with a generation counter for instant interruption.
+- **NV Speech Player + NVDA eSpeak-ng:** Detects installed and portable NVDA copies automatically and links directly to NVDA's bundled `espeak.dll` and `espeak-ng-data`.
+- **32-bit Microsoft SAPI 4 bridge (`sapi4_bridge32.exe`):** Runs out-of-process under WOW64 with a Win32 COM STA message loop (`ITTSEnumW`, `ITTSCentralW`, `CLSID_MMAudioDest`), enumerates installed 32-bit SAPI 4 voices (L&H TruVoice, Microsoft Sam / Mike / Mary, Flextalk, Orpheus, Keynote Gold SAPI 4, DECtalk SAPI 4, and others), and lists them directly inside VocalVault labeled `(SAPI 4)`. Appends `\mrk=<id>\PAU=1\` bookmarks for NVDA "Say All" tracking and uses an immortal static notify sink to avoid over-release crashes in older engines. Exits immediately if SAPI 4 is not installed.
+- **Dual-mode Voxygen / Baratinoo BYOB backend:** Supports both `voxygen.exe` + `voxygen.dll` pipe hosts and standalone 32-bit (`voxygen_bridge32.exe`) or 64-bit (`voxygen_byob-x64.dll`) `baratinoo.dll` / `voxygen.dll`. Strips Android `.obb@` config prefixes automatically when pairing a Windows DLL with Android voice packs you own; voice codec compatibility depends on your DLL version.
+- **Resource Downloader (`globalPlugins/vocalVaultDownloader.py`):** Runs parallel engine transfers, splits packs over 1 MB into 4 HTTP `Range` segments with `.part` and `.state.json` resume checkpoints, verifies SHA-256 checksums, and checks archive paths before extracting.
 
-### Update-Safe User Data & BYOB (`Documents\VocalVault BYOB\`)
-All downloaded open-source engines (`Engines\`), SAPI 4 guides (`SAPI4\`), and user-supplied commercial Voxygen / Baratinoo files (`Voxygen\` and `Voxygen\voices\`) live in your Windows `Documents\VocalVault BYOB\` folder. Each BYOB folder includes a plain-text `HOW_TO_INSTALL.txt` guide written cleanly for screen readers.
+## User Data Directory
 
-## Translations
+Downloaded engines and BYOB files live in your Windows `Documents` folder so NVDA and add-on updates never touch them:
 
-The Resource Downloader uses standard GNU gettext (`locale/<lang>/LC_MESSAGES/vocalVault.po` and `.mo`, compatible with POEdit) and currently includes English (`en`), Arabic (`ar`), Russian (`ru`), and French (`fr`). Pull requests for additional languages are always welcome.
+```text
+Documents\VocalVault BYOB\
+├── README.txt
+├── Engines\                 # Open-source engines installed via Resource Downloader
+├── SAPI4\
+│   └── HOW_TO_INSTALL.txt   # Setup notes and optional spot for SAPI 4 installers
+└── Voxygen\
+    ├── HOW_TO_INSTALL.txt   # Plain-text setup guide
+    ├── (your engine DLLs)   # voxygen.exe + voxygen.dll, or baratinoo.dll / voxygen.dll
+    └── voices\
+        └── <voice_folder>\  # data/, .cfg, .lic
+```
+
+## Translations & Contributing
+
+The Resource Downloader uses GNU gettext (`locale/<lang>/LC_MESSAGES/vocalVault.po` and `.mo`, compatible with POEdit) and ships with English (`en`), Arabic (`ar`), Russian (`ru`), and French (`fr`).
+
+- **Translations:** Copy `addon/locale/en/LC_MESSAGES/vocalVault.po`, translate in POEdit, compile `vocalVault.mo`, and open a Pull Request.
+- **Bug reports:** Open an issue with the relevant section of your NVDA log (`NVDA + F1`).
+- **New engines:** Open-source engines with clear redistribution terms or interoperability bridges for legacy TTS platforms are welcome.
 
 ## Building from Source
 
-If you want to inspect, modify, or cross-compile the bridges and retro chips yourself on Linux or WSL2 (requires `mingw-w64`):
+On Linux or WSL2 with `mingw-w64` installed:
 
 ```bash
 # Retro speech chips (x64 DLLs) and 32-bit SAPI 4 bridge
@@ -68,5 +102,5 @@ python3 scripts/package_addon.py
 
 ## Author & License
 
-Created and maintained independently by **Zakaria Belhadi (Notex29)**. See `LICENSE` and `SOURCES.md` for full licensing details.
+Created and maintained by **Zakaria Belhadi (Notex29)**. See `LICENSE` and `SOURCES.md` for full licensing details.
 
