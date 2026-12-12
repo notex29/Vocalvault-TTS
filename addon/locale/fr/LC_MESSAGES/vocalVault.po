@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: VocalVault 5.8\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "VocalVault Resource Downloader..."
+msgstr "Téléchargeur de ressources VocalVault..."
+
+msgid "Download or manage VocalVault retro TTS engines"
+msgstr "Télécharger ou gérer les moteurs de synthèse rétro VocalVault"
+
+msgid "VocalVault Resource Downloader"
+msgstr "Téléchargeur de ressources VocalVault"
+
+msgid "Downloaded engines are saved to: {path}"
+msgstr "Les moteurs téléchargés sont enregistrés dans : {path}"
+
+msgid "Engine"
+msgstr "Moteur"
+
+msgid "Voices"
+msgstr "Voix"
+
+msgid "Size"
+msgstr "Taille"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Loading engine catalog..."
+msgstr "Chargement du catalogue des moteurs..."
+
+msgid "&Download Selected"
+msgstr "&Télécharger la sélection"
+
+msgid "Download &All"
+msgstr "Tout t&élécharger"
+
+msgid "&Pause / Stop"
+msgstr "&Pause / Arrêter"
+
+msgid "&Remove Selected"
+msgstr "&Supprimer la sélection"
+
+msgid "&Open Engines Folder"
+msgstr "&Ouvrir le dossier des moteurs"
+
+msgid "Re&fresh"
+msgstr "Actualise&r"
+
+msgid "&Close"
+msgstr "&Fermer"
+
+msgid "Installed"
+msgstr "Installé"
+
+msgid "Paused ({pct}%)"
+msgstr "En pause ({pct}%)"
+
+msgid "Not installed"
+msgstr "Non installé"
+
+msgid "Failed to load catalog: {err}"
+msgstr "Échec du chargement du catalogue : {err}"
+
+msgid "Ready. {installed} of {total} engines installed."
+msgstr "Prêt. {installed} moteur(s) sur {total} installé(s)."
+
+msgid "Please select one or more engines to download."
+msgstr "Veuillez sélectionner un ou plusieurs moteurs à télécharger."
+
+msgid "Downloading {count} engine(s)..."
+msgstr "Téléchargement de {count} moteur(s)..."
+
+msgid "Downloading 0%"
+msgstr "Téléchargement 0%"
+
+msgid "Downloading {pct}%"
+msgstr "Téléchargement {pct}%"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Download paused. You can resume anytime."
+msgstr "Téléchargement mis en pause. Vous pouvez reprendre à tout moment."
+
+msgid "Completed {done} of {total} with errors: {err}"
+msgstr "{done} sur {total} terminé(s) avec erreurs : {err}"
+
+msgid "Installed {done} engine(s). Re-select VocalVault or open Voice Settings to use the new voices."
+msgstr "{done} moteur(s) installé(s). Resélectionnez VocalVault ou ouvrez les paramètres de la voix pour utiliser les nouvelles voix."
+
+msgid "Selected engine(s) are already installed."
+msgstr "Les moteurs sélectionnés sont déjà installés."
+
+msgid "All engines are already installed."
+msgstr "Tous les moteurs sont déjà installés."
+
+msgid "Pausing downloads..."
+msgstr "Mise en pause des téléchargements..."
+
+msgid "Please select one or more engines to remove."
+msgstr "Veuillez sélectionner un ou plusieurs moteurs à supprimer."
+
+msgid "Removed {count} engine(s)."
+msgstr "{count} moteur(s) supprimé(s)."

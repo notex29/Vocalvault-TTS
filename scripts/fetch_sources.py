@@ -29,10 +29,30 @@ REPOS = [
     ("nvsp-src", "https://github.com/nvaccess/NVSpeechPlayer.git", "nvsp.patch"),
 ]
 
+RECITE_URL = (
+    "https://snapshot.debian.org/archive/debian/20080101T000000Z/"
+    "pool/main/r/recite/recite_1.0.orig.tar.gz"
+)
+
 
 def run(cmd, cwd=None):
     print("+", " ".join(cmd))
     subprocess.run(cmd, cwd=cwd, check=True)
+
+
+def fetch_recite():
+    dest = os.path.join(THIRD_PARTY, "recite-src")
+    src_dir = os.path.join(dest, "recite.1.0")
+    tarball = os.path.join(dest, "recite_1.0.orig.tar.gz")
+    if not os.path.exists(src_dir):
+        os.makedirs(dest, exist_ok=True)
+        run(["curl", "-fsSL", RECITE_URL, "-o", tarball])
+        run(["tar", "-xzmf", tarball, "-C", dest])
+        patch_path = os.path.join(PATCHES, "recite.patch")
+        if os.path.exists(patch_path) and os.path.getsize(patch_path) > 0:
+            run(["patch", "-p2", "-i", patch_path], cwd=src_dir)
+    else:
+        print("[skip] recite-src already exists")
 
 
 def main():
@@ -57,6 +77,8 @@ def main():
                     run(["git", "apply", patch_path], cwd=dest)
                 else:
                     print(f"[info] {patch_name} already applied or skipped in {folder}")
+
+    fetch_recite()
 
     print("\nAll upstream repositories fetched into third_party/.")
     print("Note: For Open JTalk, also place open_jtalk_dic_utf_8-1.11 and Mei HTS voice")

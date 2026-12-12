@@ -1,0 +1,847 @@
+diff '--color=auto' -ruN recite-clean/recite.1.0/english/phoneme.c recite-build/recite.1.0/english/phoneme.c
+--- recite-clean/recite.1.0/english/phoneme.c	2026-12-11 16:00:14.071955763 +0000
++++ recite-build/recite.1.0/english/phoneme.c	2026-12-11 16:04:40.786907433 +0000
+@@ -89,12 +89,13 @@
+ }
+ 
+ 
+-static int leftmatch _((char *pattern, char *context));
++static int leftmatch _((char *pattern, char *context, char *base));
+ 
+ static int
+-leftmatch(pattern, context)
++leftmatch(pattern, context, base)
+ 	char	*pattern;	/* first char of pattern to match in text */
+ 	char	*context;	/* last char of text to be matched */
++	char	*base;
+ {
+ 	char	*pat;
+ 	char	*text;
+@@ -115,7 +116,7 @@
+ 	{
+ 		/* First check for simple text or space */
+ 		if (isalpha(*pat) || *pat == '\'' || *pat == ' ')
+-			if (*pat != *text)
++			if (*pat != (text >= base ? (unsigned char)*text : 0))
+ 				return FALSE;
+ 			else
+ 			{
+@@ -126,53 +127,53 @@
+ 		switch (*pat)
+ 		{
+ 		case '#':	/* One or more vowels */
+-			if (!isvowel(*text))
++			if (!isvowel((text >= base ? (unsigned char)*text : 0)))
+ 				return FALSE;
+ 
+ 			text--;
+ 
+-			while (isvowel(*text))
++			while (isvowel((text >= base ? (unsigned char)*text : 0)))
+ 				text--;
+ 			break;
+ 
+ 		case ':':	/* Zero or more consonants */
+-			while (isconsonant(*text))
++			while (isconsonant((text >= base ? (unsigned char)*text : 0)))
+ 				text--;
+ 			break;
+ 
+ 		case '^':	 /* One consonant */
+-			if (!isconsonant(*text))
++			if (!isconsonant((text >= base ? (unsigned char)*text : 0)))
+ 				return FALSE;
+ 			text--;
+ 			break;
+ 
+ 		case '?':
+ 			/* one or more digits */
+-			if (!isdigit(*text))
++			if (!isdigit((text >= base ? (unsigned char)*text : 0)))
+ 				return FALSE;
+ 			text--;
+-			while (isdigit(*text))
++			while (isdigit((text >= base ? (unsigned char)*text : 0)))
+ 				--text;
+ 			break;
+ 
+ 		case '.':	/* B, D, V, G, J, L, M, N, R, W, Z */
+-			if (*text != 'B' && *text != 'D' && *text != 'V'
+-			   && *text != 'G' && *text != 'J' && *text != 'L'
+-			   && *text != 'M' && *text != 'N' && *text != 'R'
+-			   && *text != 'W' && *text != 'Z')
++			if ((text >= base ? (unsigned char)*text : 0) != 'B' && (text >= base ? (unsigned char)*text : 0) != 'D' && (text >= base ? (unsigned char)*text : 0) != 'V'
++			   && (text >= base ? (unsigned char)*text : 0) != 'G' && (text >= base ? (unsigned char)*text : 0) != 'J' && (text >= base ? (unsigned char)*text : 0) != 'L'
++			   && (text >= base ? (unsigned char)*text : 0) != 'M' && (text >= base ? (unsigned char)*text : 0) != 'N' && (text >= base ? (unsigned char)*text : 0) != 'R'
++			   && (text >= base ? (unsigned char)*text : 0) != 'W' && (text >= base ? (unsigned char)*text : 0) != 'Z')
+ 				return FALSE;
+ 			text--;
+ 			break;
+ 
+ 		case '+':	/* E, I or Y (front vowel) */
+-			if (*text != 'E' && *text != 'I' && *text != 'Y')
++			if ((text >= base ? (unsigned char)*text : 0) != 'E' && (text >= base ? (unsigned char)*text : 0) != 'I' && (text >= base ? (unsigned char)*text : 0) != 'Y')
+ 				return FALSE;
+ 			text--;
+ 			break;
+ 
+ 		case '@':
+ 			/* T S R D L Z N J TH CH SH */
+-			if (strchr("TSRDLZNJ", *text))
++			if ((text >= base && *text && strchr("TSRDLZNJ", (text >= base ? (unsigned char)*text : 0))))
+ 			{
+ 				--text;
+ 				break;
+@@ -181,7 +182,7 @@
+ 			(
+ 				count > 1
+ 			&&
+-				*text == 'H'
++				(text >= base ? (unsigned char)*text : 0) == 'H'
+ 			&&
+ 				strchr("TSC", text[-1]))
+ 			{
+@@ -192,7 +193,7 @@
+ 
+ 		case '&':
+ 			/* S C G Z X J CH SH */
+-			if (strchr("SCGZXJ", *text))
++			if ((text >= base && *text && strchr("SCGZXJ", (text >= base ? (unsigned char)*text : 0))))
+ 			{
+ 				--text;
+ 				break;
+@@ -201,7 +202,7 @@
+ 			(
+ 				count > 1
+ 			&&
+-				*text == 'H'
++				(text >= base ? (unsigned char)*text : 0) == 'H'
+ 			&&
+ 				strchr("SC", text[-1]))
+ 			{
+@@ -397,7 +398,7 @@
+ 		left = rule->left;
+ 		right = rule->right;
+ 
+-		if (!leftmatch(left, &word[index - 1]))
++		if (!leftmatch(left, &word[index - 1], word))
+ 			continue;
+ 		trace(("leftmatch(\"%s\", \"%c\") succeded!\n",
+ 			left, word[index-1]));
+diff '--color=auto' -ruN recite-clean/recite.1.0/klatt/klatt.c recite-build/recite.1.0/klatt/klatt.c
+--- recite-clean/recite.1.0/klatt/klatt.c	2026-12-11 16:00:14.071955763 +0000
++++ recite-build/recite.1.0/klatt/klatt.c	2026-12-11 16:05:11.806901817 +0000
+@@ -244,5 +244,7 @@
+ 	}
+ 
+ 	playbuf_collect(out, outlen);
++	if (par_array) { mem_free((char *)par_array); par_array = 0; }
++	if (inflect) { mem_free((char *)inflect); inflect = 0; }
+ 	trace((/*{*/"}\n"));
+ }
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/features.c recite-build/recite.1.0/phonemes/features.c
+--- recite-clean/recite.1.0/phonemes/features.c	2026-12-11 16:00:14.071955763 +0000
++++ recite-build/recite.1.0/phonemes/features.c	2026-12-11 16:01:46.113939075 +0000
+@@ -1,4 +1,4 @@
+-#include <features.h>
++#include <recite_features.h>
+ 
+ int InhDur[ALL_END + 1] =
+ {
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/features.h recite-build/recite.1.0/phonemes/features.h
+--- recite-clean/recite.1.0/phonemes/features.h	2026-12-11 16:00:14.071955763 +0000
++++ recite-build/recite.1.0/phonemes/features.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,172 +0,0 @@
+-/*
+- *	recite - english text speech synthesizer
+- *	Copyright (C) 1993 Peter Miller.
+- *	All rights reserved.
+- *
+- *	This program is free software; you can redistribute it and/or modify
+- *	it under the terms of the GNU General Public License as published by
+- *	the Free Software Foundation; either version 1, or (at your option)
+- *	any later version.
+- *
+- *	This program is distributed in the hope that it will be useful,
+- *	but WITHOUT ANY WARRANTY; without even the implied warranty of
+- *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- *	GNU General Public License for more details.
+- *
+- *	You should have received a copy of the GNU General Public License
+- *	along with this program; if not, write to the Free Software
+- *	Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+- *
+- * MANIFEST: interface definition for phonemes/features.c
+- */
+-
+-#ifndef FEATURES_H
+-#define FEATURES_H
+-
+-#include <frame.h>
+-
+-#define VOWEL_TYPE 0
+-#define SONORANT_TYPE 1
+-#define NASAL_TYPE 2
+-#define FRICATIVE_TYPE 3
+-#define PLOSIVE_TYPE 4
+-#define AFFRICATE_TYPE 5
+-#define PSUEDO_VOWEL_TYPE 6
+-
+-#define VOWELS_START 0
+-#define AA 0
+-#define AE 1
+-#define AH 2
+-#define AO 3
+-#define AW 4
+-#define AX 5
+-#define AXR 6
+-#define AY 7
+-#define EH 8
+-#define ER 9
+-#define EXR 10
+-#define EY 11
+-#define IH 12
+-#define IX 13
+-#define IXR 14
+-#define IY 15
+-#define OW 16
+-#define OXR 17
+-#define OY 18
+-#define UH 19
+-#define UW 20
+-#define UXR 21
+-#define YU  22
+-#define VOWELS_END 22
+-
+-#define SONORANTS_START 23
+-#define EL 23
+-#define HH 24
+-#define HX 25
+-#define LL 26
+-#define LX 27
+-#define RR 28
+-#define RX 29
+-#define WW 30
+-#define WH 31
+-#define YY 32
+-#define SONORANTS_END 32
+- 
+-#define NASALS_START 33
+-#define EM 33
+-#define EN 34
+-#define MM 35
+-#define NN 36
+-#define NG 37
+-#define NASALS_END 37
+-
+-#define FRICATIVES_START 38
+-#define DH 38
+-#define FF 39
+-#define SS 40
+-#define SH 41
+-#define TH 42
+-#define VV 43
+-#define ZZ 44
+-#define ZH 45
+-#define FRICATIVES_END 45
+-
+-#define PLOSIVES_START 46
+-#define BB 46
+-#define DD 47
+-#define DX 48
+-#define GG 49
+-#define GP 50
+-#define KK 51
+-#define KP 52
+-#define PP 53
+-#define TT 54
+-#define TQ 55
+-#define PLOSIVES_END 55
+-
+-#define AFFRICATES_START 56
+-#define CH 56
+-#define JJ 57
+-#define AFFRICATES_END 56
+-
+-#define PSUEDO_VOWELS_START 58
+-#define AXP 58
+-#define PSUEDO_VOWELS_END 58
+-
+-#define ALL_END 58
+-
+-#define WORD_BREAK (ALL_END + 1)
+-
+-#define VOWEL	((unsigned long)1 << 0)
+-#define SONOR	((unsigned long)1 << 1)
+-#define NASAL	((unsigned long)1 << 2)
+-#define FRICA	((unsigned long)1 << 3)
+-#define PLOSI	((unsigned long)1 << 4)
+-#define AFFRI	((unsigned long)1 << 5)
+-#define PSUED	((unsigned long)1 << 6)
+-#define ALVEO	((unsigned long)1 << 7)
+-#define ASPSE	((unsigned long)1 << 8)
+-#define DENTA	((unsigned long)1 << 9)
+-#define DIPTH	((unsigned long)1 << 10)
+-#define F2BAC	((unsigned long)1 << 11)
+-#define FRONT	((unsigned long)1 << 12)
+-#define GLOTT	((unsigned long)1 << 13)
+-#define HIGH	((unsigned long)1 << 14)
+-#define LABIA	((unsigned long)1 << 15)
+-#define LATER	((unsigned long)1 << 16)
+-#define LAX	((unsigned long)1 << 17)
+-#define LIQGL	((unsigned long)1 << 18)
+-#define LOW	((unsigned long)1 << 19)
+-#define PALAT	((unsigned long)1 << 20)
+-#define PALVE	((unsigned long)1 << 21)
+-#define RETRO	((unsigned long)1 << 22)
+-#define RGLID	((unsigned long)1 << 23)
+-#define ROUND	((unsigned long)1 << 24)
+-#define SCHWA	((unsigned long)1 << 25)
+-#define STOP	((unsigned long)1 << 26)
+-#define YGLID	((unsigned long)1 << 27)
+-#define SYLLA	((unsigned long)1 << 28)
+-#define VELAR	((unsigned long)1 << 29)
+-#define VOICE	((unsigned long)1 << 30)
+-#define WGLID	((unsigned long)1 << 31)
+-
+-#define VOWEL_AV 48.0
+-
+-extern int InhDur[ALL_END + 1];
+-extern int MinDur[ALL_END + 1];
+-extern unsigned long Features[ALL_END + 1];
+-extern frame_ty Vowels[][2];
+-extern frame_ty Sonorants[];
+-extern frame_ty Nasals[];
+-extern frame_ty Fricatives[];
+-extern frame_ty Fricatives[];
+-extern frame_ty Plosives[];
+-extern frame_ty Affricates[];
+-extern frame_ty Psuedo_vowels[];
+-
+-#define WORD_BREAK_TIME 100 /* ms */
+-
+-char *phonemes_type_name _((int));
+-char *phonemes_name _((int));
+-
+-#endif /* FEATURES_H */
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/fricatives.c recite-build/recite.1.0/phonemes/fricatives.c
+--- recite-clean/recite.1.0/phonemes/fricatives.c	2026-12-11 16:00:14.071955763 +0000
++++ recite-build/recite.1.0/phonemes/fricatives.c	2026-12-11 16:03:16.895922642 +0000
+@@ -1,7 +1,7 @@
+ 
+-#include <features.h>
++#include <recite_features.h>
+ #include <fricatives.h>
+-#include <rules.h>
++#include <phoneme_rules.h>
+ #include <trace.h>
+ #include <var.h>
+ 
+@@ -32,11 +32,11 @@
+ 	int		off;
+ 
+ 	trace(("gen_fricative(phone = %s, segdur = %d, prev_phone = %s, next_phone = %s)\n{\n"/*}*/, phonemes_name(phone), segdur, phonemes_name(prev_phone), phonemes_name(next_phone)));
+-	features = Features[phone];
++	features = SAFE_FEATURES(phone);
+ 	if (prev_phone != -1)
+-		prev_feat = Features[prev_phone];
++		prev_feat = SAFE_FEATURES(prev_phone);
+ 	if (next_phone != -1)
+-		next_feat = Features[next_phone];
++		next_feat = SAFE_FEATURES(next_phone);
+ 
+ 	if (next_feat != -1)
+ 	{
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/phoneme_rules.h recite-build/recite.1.0/phonemes/phoneme_rules.h
+--- recite-clean/recite.1.0/phonemes/phoneme_rules.h	1970-01-01 00:00:00.000000000 +0000
++++ recite-build/recite.1.0/phonemes/phoneme_rules.h	2026-12-11 16:01:14.844944752 +0000
+@@ -0,0 +1,39 @@
++/*
++ *	recite - english text speech synthesizer
++ *	Copyright (C) 1993 Peter Miller.
++ *	All rights reserved.
++ *
++ *	This program is free software; you can redistribute it and/or modify
++ *	it under the terms of the GNU General Public License as published by
++ *	the Free Software Foundation; either version 1, or (at your option)
++ *	any later version.
++ *
++ *	This program is distributed in the hope that it will be useful,
++ *	but WITHOUT ANY WARRANTY; without even the implied warranty of
++ *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ *	GNU General Public License for more details.
++ *
++ *	You should have received a copy of the GNU General Public License
++ *	along with this program; if not, write to the Free Software
++ *	Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
++ *
++ * MANIFEST: interface definition for phonemes/rules.c
++ */
++
++#ifndef RULES_H
++#define RULES_H
++
++#include <main.h>
++
++typedef struct segment_ty segment_ty;
++struct segment_ty
++{
++	short	phone;
++	short	duration;
++};
++
++void segdur _((segment_ty *seg, long count));
++int gen_curve _((double, double, int, int));
++int translate_phone _((int ph, int *ofset));
++
++#endif /* RULES_H */
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/phonemes.c recite-build/recite.1.0/phonemes/phonemes.c
+--- recite-clean/recite.1.0/phonemes/phonemes.c	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/phonemes.c	2026-12-11 16:05:11.807901817 +0000
+@@ -24,12 +24,12 @@
+ #include <stdio.h>
+ 
+ #include <error.h>
+-#include <features.h>
++#include <recite_features.h>
+ #include <fricatives.h>
+ #include <mem.h>
+ #include <phonemes.h>
+ #include <plosives.h>
+-#include <rules.h>
++#include <phoneme_rules.h>
+ #include <sonorants.h>
+ #include <trace.h>
+ #include <var.h>
+@@ -586,7 +586,7 @@
+ 			else
+ 				interp = set_params(type, off, -1);
+ 			
+-			features = Features[ph_list[list_count].phone];
++			features = SAFE_FEATURES(ph_list[list_count].phone);
+ 			
+ 			next_phone = -1;
+ 			last_phone = -1;
+@@ -726,6 +726,7 @@
+ 	trace(("mark\n"));
+ 
+ 	done:
++	if (syll_count) mem_free((char *)syll_count);
+ 	mem_free((char *)ph_list);
+ 	frame_out_collect(out_p, outlen_p);
+ 	trace((/*{*/"}\n"));
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/plosives.c recite-build/recite.1.0/phonemes/plosives.c
+--- recite-clean/recite.1.0/phonemes/plosives.c	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/plosives.c	2026-12-11 16:03:16.896922642 +0000
+@@ -1,6 +1,6 @@
+-#include <features.h>
++#include <recite_features.h>
+ #include <plosives.h>
+-#include <rules.h>
++#include <phoneme_rules.h>
+ #include <trace.h>
+ #include <var.h>
+ 
+@@ -29,9 +29,9 @@
+ 	double		av_temp;
+ 
+ 	trace(("gen_plosive(phone = %s, segdur = %d, prev_phone = %s, next_phone = %s)\n{\n"/*}*/, phonemes_name(phone), segdur, phonemes_name(prev_phone), phonemes_name(next_phone)));
+-	features = Features[phone];
+-	prev_feat = prev_phone >= 0 ? Features[prev_phone] : -1;
+-	next_feat = next_phone >= 0 ? Features[next_phone] : -1;
++	features = SAFE_FEATURES(phone);
++	prev_feat = prev_phone >= 0 ? SAFE_FEATURES(prev_phone) : -1;
++	next_feat = next_phone >= 0 ? SAFE_FEATURES(next_phone) : -1;
+ 	if ((features & VOICE) && (!next_feat & VOWEL))
+ 		av[0] -= 20;
+ 
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/recite_features.h recite-build/recite.1.0/phonemes/recite_features.h
+--- recite-clean/recite.1.0/phonemes/recite_features.h	1970-01-01 00:00:00.000000000 +0000
++++ recite-build/recite.1.0/phonemes/recite_features.h	2026-12-11 16:03:47.979917009 +0000
+@@ -0,0 +1,173 @@
++/*
++ *	recite - english text speech synthesizer
++ *	Copyright (C) 1993 Peter Miller.
++ *	All rights reserved.
++ *
++ *	This program is free software; you can redistribute it and/or modify
++ *	it under the terms of the GNU General Public License as published by
++ *	the Free Software Foundation; either version 1, or (at your option)
++ *	any later version.
++ *
++ *	This program is distributed in the hope that it will be useful,
++ *	but WITHOUT ANY WARRANTY; without even the implied warranty of
++ *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ *	GNU General Public License for more details.
++ *
++ *	You should have received a copy of the GNU General Public License
++ *	along with this program; if not, write to the Free Software
++ *	Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
++ *
++ * MANIFEST: interface definition for phonemes/features.c
++ */
++
++#ifndef FEATURES_H
++#define FEATURES_H
++
++#include <frame.h>
++
++#define VOWEL_TYPE 0
++#define SONORANT_TYPE 1
++#define NASAL_TYPE 2
++#define FRICATIVE_TYPE 3
++#define PLOSIVE_TYPE 4
++#define AFFRICATE_TYPE 5
++#define PSUEDO_VOWEL_TYPE 6
++
++#define VOWELS_START 0
++#define AA 0
++#define AE 1
++#define AH 2
++#define AO 3
++#define AW 4
++#define AX 5
++#define AXR 6
++#define AY 7
++#define EH 8
++#define ER 9
++#define EXR 10
++#define EY 11
++#define IH 12
++#define IX 13
++#define IXR 14
++#define IY 15
++#define OW 16
++#define OXR 17
++#define OY 18
++#define UH 19
++#define UW 20
++#define UXR 21
++#define YU  22
++#define VOWELS_END 22
++
++#define SONORANTS_START 23
++#define EL 23
++#define HH 24
++#define HX 25
++#define LL 26
++#define LX 27
++#define RR 28
++#define RX 29
++#define WW 30
++#define WH 31
++#define YY 32
++#define SONORANTS_END 32
++ 
++#define NASALS_START 33
++#define EM 33
++#define EN 34
++#define MM 35
++#define NN 36
++#define NG 37
++#define NASALS_END 37
++
++#define FRICATIVES_START 38
++#define DH 38
++#define FF 39
++#define SS 40
++#define SH 41
++#define TH 42
++#define VV 43
++#define ZZ 44
++#define ZH 45
++#define FRICATIVES_END 45
++
++#define PLOSIVES_START 46
++#define BB 46
++#define DD 47
++#define DX 48
++#define GG 49
++#define GP 50
++#define KK 51
++#define KP 52
++#define PP 53
++#define TT 54
++#define TQ 55
++#define PLOSIVES_END 55
++
++#define AFFRICATES_START 56
++#define CH 56
++#define JJ 57
++#define AFFRICATES_END 57
++
++#define PSUEDO_VOWELS_START 58
++#define AXP 58
++#define PSUEDO_VOWELS_END 58
++
++#define ALL_END 58
++
++#define WORD_BREAK (ALL_END + 1)
++
++#define VOWEL	((unsigned long)1 << 0)
++#define SONOR	((unsigned long)1 << 1)
++#define NASAL	((unsigned long)1 << 2)
++#define FRICA	((unsigned long)1 << 3)
++#define PLOSI	((unsigned long)1 << 4)
++#define AFFRI	((unsigned long)1 << 5)
++#define PSUED	((unsigned long)1 << 6)
++#define ALVEO	((unsigned long)1 << 7)
++#define ASPSE	((unsigned long)1 << 8)
++#define DENTA	((unsigned long)1 << 9)
++#define DIPTH	((unsigned long)1 << 10)
++#define F2BAC	((unsigned long)1 << 11)
++#define FRONT	((unsigned long)1 << 12)
++#define GLOTT	((unsigned long)1 << 13)
++#define HIGH	((unsigned long)1 << 14)
++#define LABIA	((unsigned long)1 << 15)
++#define LATER	((unsigned long)1 << 16)
++#define LAX	((unsigned long)1 << 17)
++#define LIQGL	((unsigned long)1 << 18)
++#define LOW	((unsigned long)1 << 19)
++#define PALAT	((unsigned long)1 << 20)
++#define PALVE	((unsigned long)1 << 21)
++#define RETRO	((unsigned long)1 << 22)
++#define RGLID	((unsigned long)1 << 23)
++#define ROUND	((unsigned long)1 << 24)
++#define SCHWA	((unsigned long)1 << 25)
++#define STOP	((unsigned long)1 << 26)
++#define YGLID	((unsigned long)1 << 27)
++#define SYLLA	((unsigned long)1 << 28)
++#define VELAR	((unsigned long)1 << 29)
++#define VOICE	((unsigned long)1 << 30)
++#define WGLID	((unsigned long)1 << 31)
++
++#define VOWEL_AV 48.0
++
++extern int InhDur[ALL_END + 1];
++extern int MinDur[ALL_END + 1];
++extern unsigned long Features[ALL_END + 1];
++#define SAFE_FEATURES(p) (((p) >= 0 && (p) <= ALL_END) ? Features[(p)] : 0UL)
++extern frame_ty Vowels[][2];
++extern frame_ty Sonorants[];
++extern frame_ty Nasals[];
++extern frame_ty Fricatives[];
++extern frame_ty Fricatives[];
++extern frame_ty Plosives[];
++extern frame_ty Affricates[];
++extern frame_ty Psuedo_vowels[];
++
++#define WORD_BREAK_TIME 100 /* ms */
++
++char *phonemes_type_name _((int));
++char *phonemes_name _((int));
++
++#endif /* FEATURES_H */
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/rules.c recite-build/recite.1.0/phonemes/rules.c
+--- recite-clean/recite.1.0/phonemes/rules.c	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/rules.c	2026-12-11 16:03:47.980917009 +0000
+@@ -22,8 +22,8 @@
+ 
+ #include <math.h>
+ 
+-#include <features.h>
+-#include <rules.h>
++#include <recite_features.h>
++#include <phoneme_rules.h>
+ #include <trace.h>
+ 
+ 
+@@ -66,11 +66,13 @@
+ 		{
+ 			continue;
+ 		}
+-		type = Features[phone];
++		type = SAFE_FEATURES(phone);
+ 		if
+ 		(
+ 			(type & SYLLA)
+ 		&&
++			phone_count + 1 < count
++		&&
+ 			seg_list[phone_count + 1].phone != WORD_BREAK
+ 		)
+ 		{
+@@ -93,15 +95,17 @@
+ 		if (type & VOWEL)
+ 		{
+ 			/* rule 9 */
+-			if (seg_list[phone_count + 1].phone != WORD_BREAK)
++			if (phone_count + 1 < count && seg_list[phone_count + 1].phone != WORD_BREAK)
+ 				off = phone_count + 1;
+ 			else
+ 				off = phone_count + 2;
++			if (off < count)
++			{
+ 			if
+ 			(
+-				(Features[seg_list[off].phone] & FRICA)
++				(SAFE_FEATURES(seg_list[off].phone) & FRICA)
+ 			&&
+-				(Features[seg_list[off].phone] & VOICE)
++				(SAFE_FEATURES(seg_list[off].phone) & VOICE)
+ 			)
+ 			{
+ 				seg_list[phone_count].duration =
+@@ -109,33 +113,34 @@
+ 			}
+ 			if
+ 			(
+-				(Features[seg_list[off].phone] & PLOSI)
++				(SAFE_FEATURES(seg_list[off].phone) & PLOSI)
+ 			&&
+-				(Features[seg_list[off].phone] & VOICE)
++				(SAFE_FEATURES(seg_list[off].phone) & VOICE)
+ 			)
+ 			{
+ 				seg_list[phone_count].duration =
+ 					(seg_list[phone_count].duration * 12) / 10;
+ 			}
+-			if (Features[seg_list[off].phone] & NASAL)
++			if (SAFE_FEATURES(seg_list[off].phone) & NASAL)
+ 			{
+ 				seg_list[phone_count].duration =
+ 					(seg_list[phone_count].duration * 85) / 100;
+ 			}
+-			if (Features[seg_list[off].phone] & PLOSI)
++			if (SAFE_FEATURES(seg_list[off].phone) & PLOSI)
+ 			{
+ 				seg_list[phone_count].duration =
+ 					(seg_list[phone_count].duration * 70) / 100;
+ 			}
++			}
+ 		}
+ 
+ 		/* rule 10 */
+-		if (seg_list[phone_count+1].phone != WORD_BREAK)
++		if (phone_count + 1 < count && seg_list[phone_count+1].phone != WORD_BREAK)
+ 			off = phone_count + 1;
+ 		else
+ 			off = phone_count + 2;
+-		next_feature = Features[seg_list[off].phone];
+-		prev_feature = Features[seg_list[phone_count - 1].phone];
++		next_feature = (off < count) ? SAFE_FEATURES(seg_list[off].phone) : 0;
++		prev_feature = (phone_count > 0) ? SAFE_FEATURES(seg_list[phone_count - 1].phone) : 0;
+ 		if ((type & VOWEL) && (next_feature & VOWEL))
+ 		{
+ 			seg_list[phone_count].duration =
+@@ -235,6 +240,11 @@
+ 	}
+ 	if (ph <= FRICATIVES_END)
+ 	{
++		*offset = ph - FRICATIVES_START;
++		return FRICATIVE_TYPE;
++	}
++	if (ph <= PLOSIVES_END)
++	{
+ 		*offset = ph - PLOSIVES_START;
+ 		return PLOSIVE_TYPE;
+ 	}
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/rules.h recite-build/recite.1.0/phonemes/rules.h
+--- recite-clean/recite.1.0/phonemes/rules.h	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/rules.h	1970-01-01 00:00:00.000000000 +0000
+@@ -1,39 +0,0 @@
+-/*
+- *	recite - english text speech synthesizer
+- *	Copyright (C) 1993 Peter Miller.
+- *	All rights reserved.
+- *
+- *	This program is free software; you can redistribute it and/or modify
+- *	it under the terms of the GNU General Public License as published by
+- *	the Free Software Foundation; either version 1, or (at your option)
+- *	any later version.
+- *
+- *	This program is distributed in the hope that it will be useful,
+- *	but WITHOUT ANY WARRANTY; without even the implied warranty of
+- *	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- *	GNU General Public License for more details.
+- *
+- *	You should have received a copy of the GNU General Public License
+- *	along with this program; if not, write to the Free Software
+- *	Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.
+- *
+- * MANIFEST: interface definition for phonemes/rules.c
+- */
+-
+-#ifndef RULES_H
+-#define RULES_H
+-
+-#include <main.h>
+-
+-typedef struct segment_ty segment_ty;
+-struct segment_ty
+-{
+-	short	phone;
+-	short	duration;
+-};
+-
+-void segdur _((segment_ty *seg, long count));
+-int gen_curve _((double, double, int, int));
+-int translate_phone _((int ph, int *ofset));
+-
+-#endif /* RULES_H */
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/sonorants.c recite-build/recite.1.0/phonemes/sonorants.c
+--- recite-clean/recite.1.0/phonemes/sonorants.c	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/sonorants.c	2026-12-11 16:03:16.897922641 +0000
+@@ -1,5 +1,5 @@
+-#include <features.h>
+-#include <rules.h>
++#include <recite_features.h>
++#include <phoneme_rules.h>
+ #include <sonorants.h>
+ #include <trace.h>
+ #include <var.h>
+@@ -33,12 +33,12 @@
+ 	trace(("gen_sonorant(phone = %s, segdur = %d, prev_phone = %s, next_phone = %s)\n{\n"/*}*/, phonemes_name(phone), segdur, phonemes_name(prev_phone), phonemes_name(next_phone)));
+ 	length = segdur/10;
+ 	
+-	features = Features[phone];
++	features = SAFE_FEATURES(phone);
+ 
+ 	if (prev_phone != -1)
+-		prev_feat = Features[prev_phone];
++		prev_feat = SAFE_FEATURES(prev_phone);
+ 	if (next_phone != -1) 
+-		next_feat = Features[next_phone];
++		next_feat = SAFE_FEATURES(next_phone);
+ 
+ 	if (next_feat != -1)
+ 	{
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/var.h recite-build/recite.1.0/phonemes/var.h
+--- recite-clean/recite.1.0/phonemes/var.h	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/var.h	2026-12-11 16:01:14.844944752 +0000
+@@ -23,7 +23,7 @@
+ #ifndef VAR_H
+ #define VAR_H
+ 
+-#include <features.h>
++#include <recite_features.h>
+ 
+ extern	frame_ty	LastTarget;
+ extern	double		f0[2];
+diff '--color=auto' -ruN recite-clean/recite.1.0/phonemes/vowel.c recite-build/recite.1.0/phonemes/vowel.c
+--- recite-clean/recite.1.0/phonemes/vowel.c	2026-12-11 16:00:14.072955763 +0000
++++ recite-build/recite.1.0/phonemes/vowel.c	2026-12-11 16:03:16.898922641 +0000
+@@ -1,5 +1,5 @@
+-#include <features.h>
+-#include <rules.h>
++#include <recite_features.h>
++#include <phoneme_rules.h>
+ #include <trace.h>
+ #include <var.h>
+ #include <vowel.h>
+@@ -38,12 +38,12 @@
+ 	int		time_count;
+ 
+ 	trace(("gen_vowel(phone = %s, segdur = %d, prev_phone = %s, next_phone = %s)\n{\n"/*}*/, phonemes_name(phone), segdur, phonemes_name(prev_phone), phonemes_name(next_phone)));
+-	features = Features[phone];
++	features = SAFE_FEATURES(phone);
+ 
+ 	if (prev_phone != -1)
+-		prev_feat = Features[prev_phone];
++		prev_feat = SAFE_FEATURES(prev_phone);
+ 	if (next_phone != -1) 
+-		next_feat = Features[next_phone];
++		next_feat = SAFE_FEATURES(next_phone);
+ 
+ 	if (prev_feat != -1)
+ 	{

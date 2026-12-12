@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: VocalVault 5.8\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "VocalVault Resource Downloader..."
+msgstr "Загрузчик движков VocalVault..."
+
+msgid "Download or manage VocalVault retro TTS engines"
+msgstr "Загрузка и управление ретро-движками речи VocalVault"
+
+msgid "VocalVault Resource Downloader"
+msgstr "Загрузчик движков VocalVault"
+
+msgid "Downloaded engines are saved to: {path}"
+msgstr "Загруженные движки сохраняются в: {path}"
+
+msgid "Engine"
+msgstr "Движок"
+
+msgid "Voices"
+msgstr "Голоса"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Loading engine catalog..."
+msgstr "Загрузка каталога движков..."
+
+msgid "&Download Selected"
+msgstr "&Загрузить выбранные"
+
+msgid "Download &All"
+msgstr "Загрузить &все"
+
+msgid "&Pause / Stop"
+msgstr "&Пауза / Стоп"
+
+msgid "&Remove Selected"
+msgstr "&Удалить выбранные"
+
+msgid "&Open Engines Folder"
+msgstr "&Открыть папку движков"
+
+msgid "Re&fresh"
+msgstr "Об&новить"
+
+msgid "&Close"
+msgstr "&Закрыть"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "Paused ({pct}%)"
+msgstr "Пауза ({pct}%)"
+
+msgid "Not installed"
+msgstr "Не установлено"
+
+msgid "Failed to load catalog: {err}"
+msgstr "Не удалось загрузить каталог: {err}"
+
+msgid "Ready. {installed} of {total} engines installed."
+msgstr "Готово. Установлено {installed} из {total} движков."
+
+msgid "Please select one or more engines to download."
+msgstr "Выберите один или несколько движков для загрузки."
+
+msgid "Downloading {count} engine(s)..."
+msgstr "Загрузка движков ({count})..."
+
+msgid "Downloading 0%"
+msgstr "Загрузка 0%"
+
+msgid "Downloading {pct}%"
+msgstr "Загрузка {pct}%"
+
+msgid "Error"
+msgstr "Ошибка"
+
+msgid "Download paused. You can resume anytime."
+msgstr "Загрузка приостановлена. Можно продолжить в любое время."
+
+msgid "Completed {done} of {total} with errors: {err}"
+msgstr "Завершено {done} из {total} с ошибками: {err}"
+
+msgid "Installed {done} engine(s). Re-select VocalVault or open Voice Settings to use the new voices."
+msgstr "Установлено движков: {done}. Выберите VocalVault заново или откройте настройки речи, чтобы использовать новые голоса."
+
+msgid "Selected engine(s) are already installed."
+msgstr "Выбранные движки уже установлены."
+
+msgid "All engines are already installed."
+msgstr "Все движки уже установлены."
+
+msgid "Pausing downloads..."
+msgstr "Приостановка загрузки..."
+
+msgid "Please select one or more engines to remove."
+msgstr "Выберите один или несколько движков для удаления."
+
+msgid "Removed {count} engine(s)."
+msgstr "Удалено движков: {count}."

@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: VocalVault 5.8\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "VocalVault Resource Downloader..."
+msgstr "أداة تنزيل محركات VocalVault..."
+
+msgid "Download or manage VocalVault retro TTS engines"
+msgstr "تنزيل وإدارة محركات النطق الكلاسيكية في VocalVault"
+
+msgid "VocalVault Resource Downloader"
+msgstr "أداة تنزيل محركات VocalVault"
+
+msgid "Downloaded engines are saved to: {path}"
+msgstr "يتم حفظ المحركات المنزلة في: {path}"
+
+msgid "Engine"
+msgstr "المحرك"
+
+msgid "Voices"
+msgstr "الأصوات"
+
+msgid "Size"
+msgstr "الحجم"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Loading engine catalog..."
+msgstr "جار تحميل قائمة المحركات..."
+
+msgid "&Download Selected"
+msgstr "&تنزيل المحدد"
+
+msgid "Download &All"
+msgstr "تنزيل ال&كل"
+
+msgid "&Pause / Stop"
+msgstr "&إيقاف مؤقت / إيقاف"
+
+msgid "&Remove Selected"
+msgstr "&إزالة المحدد"
+
+msgid "&Open Engines Folder"
+msgstr "&فتح مجلد المحركات"
+
+msgid "Re&fresh"
+msgstr "ت&حديث"
+
+msgid "&Close"
+msgstr "إ&غلاق"
+
+msgid "Installed"
+msgstr "مثبت"
+
+msgid "Paused ({pct}%)"
+msgstr "متوقف مؤقتا ({pct}%)"
+
+msgid "Not installed"
+msgstr "غير مثبت"
+
+msgid "Failed to load catalog: {err}"
+msgstr "فشل تحميل القائمة: {err}"
+
+msgid "Ready. {installed} of {total} engines installed."
+msgstr "جاهز. تم تثبيت {installed} من أصل {total} محرك."
+
+msgid "Please select one or more engines to download."
+msgstr "يرجى تحديد محرك واحد أو أكثر للتنزيل."
+
+msgid "Downloading {count} engine(s)..."
+msgstr "جار تنزيل {count} محرك..."
+
+msgid "Downloading 0%"
+msgstr "جار التنزيل 0%"
+
+msgid "Downloading {pct}%"
+msgstr "جار التنزيل {pct}%"
+
+msgid "Error"
+msgstr "خطأ"
+
+msgid "Download paused. You can resume anytime."
+msgstr "تم إيقاف التنزيل مؤقتا. يمكنك الاستئناف في أي وقت."
+
+msgid "Completed {done} of {total} with errors: {err}"
+msgstr "اكتمل {done} من {total} مع أخطاء: {err}"
+
+msgid "Installed {done} engine(s). Re-select VocalVault or open Voice Settings to use the new voices."
+msgstr "تم تثبيت {done} محرك. أعد اختيار VocalVault أو افتح إعدادات الصوت لاستخدام الأصوات الجديدة."
+
+msgid "Selected engine(s) are already installed."
+msgstr "المحركات المحددة مثبتة بالفعل."
+
+msgid "All engines are already installed."
+msgstr "جميع المحركات مثبتة بالفعل."
+
+msgid "Pausing downloads..."
+msgstr "جار إيقاف التنزيلات مؤقتا..."
+
+msgid "Please select one or more engines to remove."
+msgstr "يرجى تحديد محرك واحد أو أكثر للإزالة."
+
+msgid "Removed {count} engine(s)."
+msgstr "تمت إزالة {count} محرك."

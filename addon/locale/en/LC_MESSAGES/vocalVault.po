@@ -1,0 +1,109 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: VocalVault 5.8\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "VocalVault Resource Downloader..."
+msgstr "VocalVault Resource Downloader..."
+
+msgid "Download or manage VocalVault retro TTS engines"
+msgstr "Download or manage VocalVault retro TTS engines"
+
+msgid "VocalVault Resource Downloader"
+msgstr "VocalVault Resource Downloader"
+
+msgid "Downloaded engines are saved to: {path}"
+msgstr "Downloaded engines are saved to: {path}"
+
+msgid "Engine"
+msgstr "Engine"
+
+msgid "Voices"
+msgstr "Voices"
+
+msgid "Size"
+msgstr "Size"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Loading engine catalog..."
+msgstr "Loading engine catalog..."
+
+msgid "&Download Selected"
+msgstr "&Download Selected"
+
+msgid "Download &All"
+msgstr "Download &All"
+
+msgid "&Pause / Stop"
+msgstr "&Pause / Stop"
+
+msgid "&Remove Selected"
+msgstr "&Remove Selected"
+
+msgid "&Open Engines Folder"
+msgstr "&Open Engines Folder"
+
+msgid "Re&fresh"
+msgstr "Re&fresh"
+
+msgid "&Close"
+msgstr "&Close"
+
+msgid "Installed"
+msgstr "Installed"
+
+msgid "Paused ({pct}%)"
+msgstr "Paused ({pct}%)"
+
+msgid "Not installed"
+msgstr "Not installed"
+
+msgid "Failed to load catalog: {err}"
+msgstr "Failed to load catalog: {err}"
+
+msgid "Ready. {installed} of {total} engines installed."
+msgstr "Ready. {installed} of {total} engines installed."
+
+msgid "Please select one or more engines to download."
+msgstr "Please select one or more engines to download."
+
+msgid "Downloading {count} engine(s)..."
+msgstr "Downloading {count} engine(s)..."
+
+msgid "Downloading 0%"
+msgstr "Downloading 0%"
+
+msgid "Downloading {pct}%"
+msgstr "Downloading {pct}%"
+
+msgid "Error"
+msgstr "Error"
+
+msgid "Download paused. You can resume anytime."
+msgstr "Download paused. You can resume anytime."
+
+msgid "Completed {done} of {total} with errors: {err}"
+msgstr "Completed {done} of {total} with errors: {err}"
+
+msgid "Installed {done} engine(s). Re-select VocalVault or open Voice Settings to use the new voices."
+msgstr "Installed {done} engine(s). Re-select VocalVault or open Voice Settings to use the new voices."
+
+msgid "Selected engine(s) are already installed."
+msgstr "Selected engine(s) are already installed."
+
+msgid "All engines are already installed."
+msgstr "All engines are already installed."
+
+msgid "Pausing downloads..."
+msgstr "Pausing downloads..."
+
+msgid "Please select one or more engines to remove."
+msgstr "Please select one or more engines to remove."
+
+msgid "Removed {count} engine(s)."
+msgstr "Removed {count} engine(s)."

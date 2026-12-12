@@ -1,0 +1,38 @@
+How to Install Voxygen (Best-of-Vox / Baratinoo) Voices in VocalVault
+
+Everything goes inside your Documents folder so updates never wipe your files:
+Documents\VocalVault BYOB\Voxygen\
+
+Step 1: Add your Voxygen / Baratinoo engine files (choose either method)
+
+Method A (Streaming Host, if you have voxygen.exe and voxygen.dll):
+Copy both files into Documents\VocalVault BYOB\Voxygen\:
+voxygen.exe
+voxygen.dll
+
+Method B (Direct DLL, works with Baratinoo 8.1, 8.4, and 8.6+, 32-bit or 64-bit):
+Copy your Windows DLL into Documents\VocalVault BYOB\Voxygen\:
+baratinoo.dll (or voxygen.dll, libbaratinoo.dll, baratinoo64.dll, or BaratinooEngine.dll)
+
+VocalVault automatically detects which method you installed. Android .so files will not work on Windows.
+
+Step 2: Add your voice folders
+
+Copy each Best-of-Vox voice folder into the voices subfolder:
+Documents\VocalVault BYOB\Voxygen\voices\<any_folder_name>\
+
+The folder name does not matter. Inside each voice folder, VocalVault looks for:
+voxygen.cfg or baratinoo.cfg (Android .obb@ paths are cleaned automatically)
+voxygen.lic or baratinoo.lic
+data\
+
+Example:
+Documents\VocalVault BYOB\Voxygen\voxygen.exe
+Documents\VocalVault BYOB\Voxygen\voxygen.dll
+Documents\VocalVault BYOB\Voxygen\voices\adel\voxygen.cfg
+Documents\VocalVault BYOB\Voxygen\voices\adel\voxygen.lic
+Documents\VocalVault BYOB\Voxygen\voices\adel\data\
+
+Step 3: Restart NVDA
+
+Restart NVDA (or switch away from VocalVault and back). Every valid voice in the voices folder will appear automatically in VocalVault's voice list.

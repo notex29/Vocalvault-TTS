@@ -1,0 +1,15 @@
+VocalVault - 32-bit SAPI 4 Bridge Setup Guide
+
+VocalVault includes a built-in 32-bit SAPI 4 bridge (sapi4_bridge32.exe) so you can use classic 32-bit Microsoft Speech API 4.0 voices inside 64-bit NVDA 2026.1 and newer.
+
+Because SAPI 4 voices register with Windows when you run their installers, you do not need to copy DLL files into this folder. VocalVault automatically detects every SAPI 4 voice installed on your PC.
+
+How to set up SAPI 4 voices:
+
+1. Install the 32-bit Microsoft SAPI 4 runtime (spchapi.exe) if it is not already installed on your PC.
+2. Run the installer for any SAPI 4 voices you own, such as L&H TruVoice, Microsoft Sam, Mike, and Mary, Flextalk, Orpheus, Keynote Gold SAPI 4, or DECtalk SAPI 4.
+3. Restart NVDA, or switch to another synthesizer and switch back to VocalVault.
+
+Every installed SAPI 4 voice will appear automatically in VocalVault's voice list with (SAPI 4) at the end of its name.
+
+Tip: You can keep copies of your SAPI 4 runtime and voice installers right here in Documents\VocalVault BYOB\SAPI4\ so they stay organized and safe across NVDA updates.
