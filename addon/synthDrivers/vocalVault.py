@@ -268,6 +268,9 @@ VOICE_CATALOG = OrderedDict([
 	("mbrola:us1", ("US1 Female (MBROLA 1996)", "en-US", "mbrola", ("us1", 0, 195.0), 16000)),
 	("mbrola:us2", ("US2 Male (MBROLA 1996)", "en-US", "mbrola", ("us2", 0, 125.0), 16000)),
 	("mbrola:en1", ("EN1 British Male (MBROLA 1996)", "en-GB", "mbrola", ("en1", 1, 118.0), 16000)),
+	# Al-Mintiq (2013 Algerian Arabic eSpeak/MBROLA project by Taha Zerrouki — GPLv3 + Free MBROLA AR1/AR2)
+	("almintiq:ar1", ("المِنْطِيق AR1 - Arabic Male 1 (Al-Mintiq 2013)", "ar-DZ", "almintiq", ("ar1", 115.0), 16000)),
+	("almintiq:ar2", ("المِنْطِيق AR2 - Arabic Male 2 (Al-Mintiq 2013)", "ar-DZ", "almintiq", ("ar2", 118.0), 22050)),
 	# NV Speech Player (2014 NV Access Klatt Formant — GNU GPL v2)
 	("nvsp:adam", ("Adam (NV Speech Player 2014)", "en-US", "nvsp", "Adam", 16000)),
 	("nvsp:benjamin", ("Benjamin (NV Speech Player 2014)", "en-US", "nvsp", "Benjamin", 16000)),
@@ -327,6 +330,7 @@ ENGINE_DLL_FILES = {
 	"sp0256": "sp0256-x64.dll",
 	"flitehts": "flitehts-x64.dll",
 	"mbrola": "mbrola-x64.dll",
+	"almintiq": "mbrola-x64.dll",
 	"nvsp": "speechPlayer-x64.dll",
 	"milena": "milena-x64.dll",
 	"ojtalk": "openjtalk-x64.dll",
@@ -340,6 +344,401 @@ ENGINE_DLL_FILES = {
 
 
 
+
+
+
+
+# ----------------------------------------------------------------------
+# Al-Mintiq (المِنْطِيق) Arabic -> MBROLA ar1/ar2 Phonemizer
+# ----------------------------------------------------------------------
+_AR_EMPHATIC = {"s.", "d.", "t.", "z."}
+_AR_SUN_LETTERS = set("تثدذرزسشصضطظلن")
+_AR_CONSONANT_MAP = {
+	"ء": "?", "أ": "?", "إ": "?", "ؤ": "?", "ئ": "?",
+	"ب": "b", "ت": "t", "ث": "T", "ج": "Z", "ح": "X",
+	"خ": "x", "د": "d", "ذ": "D", "ر": "r", "ز": "z",
+	"س": "s", "ش": "S", "ص": "s.", "ض": "d.", "ط": "t.",
+	"ظ": "z.", "ع": "H", "غ": "G", "ف": "f", "ق": "q",
+	"ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h",
+	"و": "w", "ي": "j", "ة": "h",
+}
+_AR_DIACRITICS = {
+	"\u064e": "a", "\u0650": "i", "\u064f": "u",
+	"\u064b": "an", "\u064d": "in", "\u064c": "un",
+	"\u0652": "", "\u0651": "SH",
+}
+_AR_LEXICON = {
+	"السلام": "السَّلامُ", "عليكم": "عَلَيكُم", "ورحمة": "وَرَحمَةُ", "الله": "اللّاهِ",
+	"وبركاته": "وَبَرَكاتُهُ", "مرحبا": "مَرحَباً", "أهلا": "أَهلاً", "بكم": "بِكُم",
+	"في": "فِي", "من": "مِن", "إلى": "إِلى", "على": "عَلى", "عن": "عَن", "مع": "مَعَ",
+	"هذا": "هاذا", "هذه": "هاذِهِ", "ذلك": "ذالِكَ", "تلك": "تِلكَ", "هو": "هُوَ", "هي": "هِيَ",
+	"هم": "هُم", "نحن": "نَحنُ", "أنا": "أَنا", "أنت": "أَنتَ", "ما": "ما", "لا": "لا",
+	"نعم": "نَعَم", "كل": "كُلُّ", "بين": "بَينَ", "بعد": "بَعدَ", "قبل": "قَبلَ",
+	"الجزائر": "الجَزائِر", "جزائري": "جَزائِري", "جزائرية": "جَزائِريَّة",
+	"العربية": "العَرَبيَّة", "عربي": "عَرَبي", "عربية": "عَرَبيَّة",
+	"المنطيق": "المِنطيق", "الصوت": "الصَّوت", "صوت": "صَوت", "النطق": "النُّطق",
+	"قائمة": "قائِمَة", "ملف": "مَلَفّ", "تحرير": "تَحرير", "عرض": "عَرض",
+	"مساعدة": "مُساعَدَة", "إعدادات": "إِعدادات", "موافق": "مُوافِق", "إلغاء": "إِلغاء",
+	"جديد": "جَديد", "فتح": "فَتح", "حفظ": "حِفظ", "إغلاق": "إِغلاق", "خروج": "خُروج",
+	"بحث": "بَحث", "تحديث": "تَحديث", "تحميل": "تَحمِيل", "تثبيت": "تَثبيت", "إزالة": "إِزالَة",
+	"نافذة": "نافِذَة", "زر": "زِرّ", "مربع": "مُرَبَّع", "نص": "نَصّ", "سطر": "سَطر",
+	"صفحة": "صَفحَة", "برنامج": "بَرنامَج", "نظام": "نِظام", "حاسوب": "حاسوب",
+	"مفتاح": "مِفتاح", "ساعة": "ساعَة", "تاريخ": "تاريخ", "اليوم": "اليَوم",
+	"متصفح": "مُتَصَفِّح", "الإنترنت": "الإِنتِرنِت", "الشاشة": "الشّاشَة",
+	"مجلد": "مُجَلَّد", "رابط": "رابِط", "عنوان": "عُنوان", "رسالة": "رِسالَة",
+	"خطأ": "خَطَأ", "تحذير": "تَحذير", "معلومات": "مَعلومات", "تم": "تَمَّ",
+	"نجاح": "نَجاح", "فشل": "فَشَل", "انتظار": "اِنتِظار", "جار": "جارٍ",
+	"قراءة": "قِراءَة", "كتابة": "كِتابَة", "نسخ": "نَسخ", "لصق": "لَصق", "قص": "قَصّ",
+	"حذف": "حَذف", "تراجع": "تَراجُع", "تحديد": "تَحديد", "الكل": "الكُلّ",
+	"الأول": "الأَوَّل", "الثاني": "الثّاني", "مذكر": "مُذَكَّر", "رجل": "رَجُل",
+	"واحد": "واحِد", "اثنان": "اِثنان", "ثلاثة": "ثَلاثَة", "أربعة": "أَربَعَة",
+	"خمسة": "خَمسَة", "ستة": "سِتَّة", "سبعة": "سَبعَة", "ثمانية": "ثَمانِيَة",
+	"تسعة": "تِسعَة", "عشرة": "عَشَرَة", "صفر": "صِفر", "مئة": "مِئَة", "ألف": "أَلف",
+}
+_AR_DIGIT_TRANS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+
+
+def _int_to_arabic(n):
+	ones = [
+		"صِفر", "واحِد", "اِثنان", "ثَلاثَة", "أَربَعَة", "خَمسَة", "سِتَّة", "سَبعَة", "ثَمانِيَة", "تِسعَة",
+		"عَشَرَة", "أَحَدَ عَشَر", "اِثنا عَشَر", "ثَلاثَةَ عَشَر", "أَربَعَةَ عَشَر", "خَمسَةَ عَشَر",
+		"سِتَّةَ عَشَر", "سَبعَةَ عَشَر", "ثَمانِيَةَ عَشَر", "تِسعَةَ عَشَر",
+	]
+	tens = ["", "", "عِشرون", "ثَلاثون", "أَربَعون", "خَمسون", "سِتّون", "سَبعون", "ثَمانون", "تِسعون"]
+	hundreds = ["", "مِئَة", "مِئَتان", "ثَلاثُمِئَة", "أَربَعُمِئَة", "خَمسُمِئَة", "سِتُّمِئَة", "سَبعُمِئَة", "ثَمانُمِئَة", "تِسعُمِئَة"]
+	if n < 0:
+		return "ناقِص " + _int_to_arabic(-n)
+	if n < 20:
+		return ones[n]
+	if n < 100:
+		t, o = divmod(n, 10)
+		return f"{ones[o]} وَ{tens[t]}" if o else tens[t]
+	if n < 1000:
+		h, r = divmod(n, 100)
+		return f"{hundreds[h]} وَ{_int_to_arabic(r)}" if r else hundreds[h]
+	if n < 1000000:
+		th, r = divmod(n, 1000)
+		if th == 1:
+			th_s = "أَلف"
+		elif th == 2:
+			th_s = "أَلفان"
+		elif 3 <= th <= 10:
+			th_s = f"{ones[th]} آلاف"
+		else:
+			th_s = f"{_int_to_arabic(th)} أَلف"
+		return f"{th_s} وَ{_int_to_arabic(r)}" if r else th_s
+	return " ".join(ones[int(d)] for d in str(n))
+
+
+def _latin_word_to_ar_phones(word):
+	w = word.lower()
+	if w == "nvda":
+		return [("?", 40), ("i", 55), ("n", 60), ("f", 60), ("i", 80), ("d", 60), ("i", 80), ("?", 40), ("a", 90)]
+	if w == "ar":
+		return [("?", 40), ("a", 90), ("r", 65)]
+	if w == "mbrola":
+		return [("?", 40), ("i", 55), ("m", 60), ("b", 60), ("r", 55), ("u", 90), ("l", 60), ("a", 85)]
+	out = []
+	i = 0
+	while i < len(w):
+		ch2 = w[i:i + 2]
+		if ch2 == "sh":
+			out.append(("S", 70)); i += 2; continue
+		if ch2 == "th":
+			out.append(("T", 65)); i += 2; continue
+		if ch2 == "ch":
+			out.append(("t", 45)); out.append(("S", 65)); i += 2; continue
+		if ch2 == "ph":
+			out.append(("f", 65)); i += 2; continue
+		if ch2 in ("ee", "ea"):
+			out.append(("i", 115)); i += 2; continue
+		if ch2 in ("oo", "ou"):
+			out.append(("u", 115)); i += 2; continue
+		c = w[i]
+		m = {
+			"a": ("a", 80), "e": ("i", 70), "i": ("i", 70), "o": ("u", 80), "u": ("u", 75),
+			"b": ("b", 65), "c": ("k", 65), "d": ("d", 65), "f": ("f", 65), "g": ("Z", 65),
+			"h": ("h", 60), "j": ("Z", 65), "k": ("k", 65), "l": ("l", 60), "m": ("m", 65),
+			"n": ("n", 65), "p": ("b", 65), "q": ("q", 65), "r": ("r", 60), "s": ("s", 70),
+			"t": ("t", 65), "v": ("f", 65), "w": ("w", 60), "x": ("k", 50), "y": ("j", 60), "z": ("z", 65),
+		}.get(c)
+		if m:
+			out.append(m)
+			if c == "x":
+				out.append(("s", 60))
+		i += 1
+	return out
+
+
+def _ar_word_to_phones(word):
+	w = word.replace("\u0640", "")
+	plain = re.sub(r"[\u064b-\u065f\u0670]", "", w)
+	if plain == w and plain in _AR_LEXICON:
+		w = _AR_LEXICON[plain]
+	has_diacritics = bool(re.search(r"[\u064b-\u0652]", w))
+	units = []
+	for ch in w:
+		if ch in _AR_DIACRITICS or ch == "\u0670":
+			if units:
+				units[-1][1].append(ch)
+		elif ch in _AR_CONSONANT_MAP or ch in ("ا", "آ", "ى"):
+			units.append([ch, []])
+	if not units:
+		return []
+	phones = []
+	idx = 0
+	if len(units) >= 3 and units[0][0] in ("ا", "أ", "إ") and units[1][0] == "ل" and not units[1][1]:
+		nxt = units[2][0]
+		phones.append(("?", 45))
+		phones.append(("a", 65))
+		if nxt in _AR_SUN_LETTERS:
+			phones.append((_AR_CONSONANT_MAP[nxt], 65))
+		else:
+			phones.append(("l", 65))
+		idx = 2
+	while idx < len(units):
+		ch, diacs = units[idx]
+		shadda = "\u0651" in diacs
+		vowel = None
+		tanwin = None
+		sukun = "\u0652" in diacs
+		for d in diacs:
+			if d == "\u064e": vowel = "a"
+			elif d == "\u0650": vowel = "i"
+			elif d == "\u064f": vowel = "u"
+			elif d == "\u064b": vowel = "a"; tanwin = "n"
+			elif d == "\u064d": vowel = "i"; tanwin = "n"
+			elif d == "\u064c": vowel = "u"; tanwin = "n"
+			elif d == "\u0670": vowel = "aa"
+		if ch == "آ":
+			phones.append(("?", 50))
+			phones.append(("a", 135))
+			idx += 1
+			continue
+		if ch in ("ا", "ى"):
+			if idx == 0:
+				phones.append(("?", 45))
+				phones.append((vowel or "a", 75))
+			elif phones and phones[-1][0] in ("a", "a."):
+				phones[-1] = (phones[-1][0], 135)
+			else:
+				phones.append(("a", 130))
+			if tanwin:
+				phones.append(("n", 65))
+			idx += 1
+			continue
+		if ch == "و" and idx > 0 and not vowel and not shadda and not sukun and phones:
+			if phones[-1][0] in ("u", "u."):
+				phones[-1] = (phones[-1][0], 135)
+				idx += 1
+				continue
+			elif not has_diacritics and phones[-1][0] not in ("a", "i", "u", "a.", "i.", "u."):
+				phones.append(("u", 130))
+				idx += 1
+				continue
+		if ch == "ي" and idx > 0 and not vowel and not shadda and not sukun and phones:
+			if phones[-1][0] in ("i", "i."):
+				phones[-1] = (phones[-1][0], 135)
+				idx += 1
+				continue
+			elif not has_diacritics and phones[-1][0] not in ("a", "i", "u", "a.", "i.", "u."):
+				phones.append(("i", 130))
+				idx += 1
+				continue
+		if ch == "ة":
+			if vowel or tanwin:
+				phones.append(("t", 65))
+				if vowel:
+					phones.append((vowel, 70))
+				if tanwin:
+					phones.append(("n", 65))
+			else:
+				phones.append(("a", 75))
+				phones.append(("h", 55))
+			idx += 1
+			continue
+		cons = _AR_CONSONANT_MAP.get(ch)
+		if not cons:
+			idx += 1
+			continue
+		phones.append((cons, 65))
+		if shadda:
+			phones.append((cons, 65))
+		if vowel == "aa":
+			phones.append(("a", 135))
+		elif vowel:
+			phones.append((vowel, 70))
+		elif not has_diacritics and not sukun and idx < len(units) - 1:
+			if units[idx + 1][0] not in ("ا", "ى", "و", "ي"):
+				phones.append(("a", 65))
+		if tanwin:
+			phones.append(("n", 65))
+		idx += 1
+	colored = []
+	for sym, dur in phones:
+		if sym in ("a", "i", "u") and colored and colored[-1][0] in _AR_EMPHATIC:
+			sym = sym + "."
+		colored.append((sym, dur))
+	return colored
+
+
+def _arabic_to_mbrola_pho(text, base_f0=115.0):
+	text = text.translate(_AR_DIGIT_TRANS)
+	text = re.sub(r"\d+", lambda m: " " + _int_to_arabic(int(m.group(0))) + " ", text)
+	tokens = re.findall(r"[\u0600-\u06FF]+|[A-Za-z]+|[.,!?;:،؛؟]", text)
+	lines = ["_ 45"]
+	for tok in tokens:
+		if tok in ".,!?;:،؛؟":
+			lines.append(f"_ {180 if tok in '.!?؟' else 110}")
+			continue
+		phs = _ar_word_to_phones(tok) if re.match(r"[\u0600-\u06FF]+", tok) else _latin_word_to_ar_phones(tok)
+		if not phs:
+			continue
+		n = len(phs)
+		for k, (sym, dur) in enumerate(phs):
+			if sym in ("a", "i", "u", "a.", "i.", "u."):
+				pitch_pt = int(max(70, base_f0 * (1.06 - 0.12 * (k / max(1, n)))))
+				lines.append(f"{sym} {dur} 50 {pitch_pt}")
+			else:
+				lines.append(f"{sym} {dur}")
+		lines.append("_ 45")
+	lines.append("_ 60")
+	return "\n".join(lines) + "\n"
+
+
+
+
+# ----------------------------------------------------------------------
+# Universal Plugin Engine Manager (VocalVault Engine ABI v1)
+# Scans Documents\VocalVault BYOB\Engines\plugins\*\engine.json
+# so new engines work without updating the NVDA add-on.
+# ----------------------------------------------------------------------
+class _PluginEngineManager:
+	"""Dynamic loader for isolated vv_abi_v1 C engine plugins."""
+
+	def __init__(self, extra_roots=None):
+		self.extra_roots = list(extra_roots or [])
+		self.voices = OrderedDict()   # voice_id -> (display_name, lang, "plugin", (plugin_id, voice_key), sample_rate)
+		self._plugins = {}            # plugin_id -> {"dir", "dll_path", "data_dir"}
+		self._loaded = {}             # plugin_id -> (ctypes.CDLL, handle)
+		self.refresh()
+
+	def _plugin_roots(self):
+		roots = list(self.extra_roots)
+		user_dir = _get_user_engines_dir()
+		if user_dir:
+			roots.append(os.path.join(user_dir, "plugins"))
+		roots.append(os.path.join(ENGINES_DIR, "plugins"))
+		return roots
+
+	def refresh(self):
+		import json as _json
+		voices = OrderedDict()
+		plugins = {}
+		seen_ids = set()
+		for root in self._plugin_roots():
+			if not root or not os.path.isdir(root):
+				continue
+			try:
+				entries = sorted(os.listdir(root))
+			except OSError:
+				continue
+			for folder in entries:
+				pdir = os.path.join(root, folder)
+				if not os.path.isdir(pdir):
+					continue
+				manifest_file = os.path.join(pdir, "engine.json")
+				if not os.path.isfile(manifest_file):
+					continue
+				try:
+					with open(manifest_file, "r", encoding="utf-8") as f:
+						meta = _json.load(f)
+				except Exception as e:
+					log.warning("Vocal Vault: invalid plugin manifest %s: %s" % (manifest_file, e))
+					continue
+				if meta.get("abi") != 1:
+					continue
+				pid = str(meta.get("id") or folder).strip()
+				if not pid or pid in seen_ids:
+					continue
+				dll_rel = str(meta.get("dll") or "").strip()
+				if not dll_rel:
+					continue
+				pdir_norm = os.path.normpath(os.path.abspath(pdir))
+				dll_path = os.path.normpath(os.path.abspath(os.path.join(pdir_norm, dll_rel)))
+				if not dll_path.startswith(pdir_norm + os.sep) or not os.path.isfile(dll_path):
+					log.warning("Vocal Vault: skipping plugin %s (invalid or missing DLL)" % pid)
+					continue
+				data_rel = str(meta.get("data_dir") or "").strip()
+				if data_rel:
+					data_dir = os.path.normpath(os.path.abspath(os.path.join(pdir_norm, data_rel)))
+					if not data_dir.startswith(pdir_norm + os.sep) and data_dir != pdir_norm:
+						data_dir = pdir_norm
+				else:
+					data_dir = pdir_norm
+				voice_list = meta.get("voices") or []
+				if not isinstance(voice_list, list) or not voice_list:
+					continue
+				plugins[pid] = {
+					"dir": pdir_norm,
+					"dll_path": dll_path,
+					"data_dir": data_dir,
+				}
+				seen_ids.add(pid)
+				for v in voice_list:
+					if not isinstance(v, dict):
+						continue
+					vid = str(v.get("id") or "").strip()
+					vname = str(v.get("name") or vid).strip()
+					vlang = str(v.get("lang") or "en-US").strip()
+					vkey = str(v.get("key") or "default").strip()
+					vsr = int(v.get("sample_rate") or 16000)
+					if not vid:
+						continue
+					voices[vid] = (vname, vlang, "plugin", (pid, vkey), vsr)
+		self._plugins = plugins
+		self.voices = voices
+
+	def ensure_loaded(self, plugin_id):
+		if plugin_id in self._loaded:
+			return self._loaded[plugin_id]
+		info = self._plugins.get(plugin_id)
+		if not info:
+			self.refresh()
+			info = self._plugins.get(plugin_id)
+		if not info:
+			raise RuntimeError(f"Plugin engine not found: {plugin_id}")
+		dll = ctypes.CDLL(info["dll_path"])
+		dll.vv_init.argtypes = [ctypes.c_char_p]
+		dll.vv_init.restype = ctypes.c_void_p
+		dll.vv_synth.argtypes = [
+			ctypes.c_void_p,
+			ctypes.c_char_p,
+			ctypes.c_char_p,
+			ctypes.c_float,
+			ctypes.c_float,
+			ctypes.POINTER(ctypes.POINTER(ctypes.c_int16)),
+			ctypes.POINTER(ctypes.c_int),
+			ctypes.POINTER(ctypes.c_int),
+		]
+		dll.vv_synth.restype = ctypes.c_int
+		dll.vv_free.argtypes = [ctypes.POINTER(ctypes.c_int16)]
+		dll.vv_free.restype = None
+		dll.vv_close.argtypes = [ctypes.c_void_p]
+		dll.vv_close.restype = None
+		handle = dll.vv_init(info["data_dir"].encode("utf-8"))
+		if not handle:
+			raise RuntimeError(f"Plugin engine {plugin_id} vv_init() failed")
+		self._loaded[plugin_id] = (dll, handle)
+		return dll, handle
+
+	def close(self):
+		for pid, (dll, handle) in list(self._loaded.items()):
+			try:
+				dll.vv_close(handle)
+			except Exception:
+				pass
+		self._loaded.clear()
 
 
 # ----------------------------------------------------------------------
@@ -1475,10 +1874,15 @@ class SynthDriver(BaseSynthDriver):
 
 	def _getAvailableVoices(self):
 		voices = OrderedDict()
-		for voice_id, (display_name, lang, engine, _, _) in VOICE_CATALOG.items():
+		for voice_id, (display_name, lang, engine, key, _) in VOICE_CATALOG.items():
 			dll_path = _resolve_engine_path(ENGINE_DLL_FILES[engine])
-			if os.path.isfile(dll_path):
-				voices[voice_id] = VoiceInfo(voice_id, display_name, lang)
+			if not os.path.isfile(dll_path):
+				continue
+			if engine in ("mbrola", "almintiq"):
+				vfile = _resolve_engine_path("mbrola-voices", *str(key[0]).split("/"))
+				if not os.path.isfile(vfile):
+					continue
+			voices[voice_id] = VoiceInfo(voice_id, display_name, lang)
 		vox = getattr(self, "_voxygen", None)
 		if vox is not None:
 			for voice_id, (display_name, lang, _, _, _) in vox.voices.items():
@@ -1486,6 +1890,11 @@ class SynthDriver(BaseSynthDriver):
 		s4 = getattr(self, "_sapi4", None)
 		if s4 is not None:
 			for voice_id, (display_name, lang, _, _, _) in s4.voices.items():
+				voices[voice_id] = VoiceInfo(voice_id, display_name, lang)
+		pm = getattr(self, "_plugins", None)
+		if pm is not None:
+			pm.refresh()
+			for voice_id, (display_name, lang, _, _, _) in pm.voices.items():
 				voices[voice_id] = VoiceInfo(voice_id, display_name, lang)
 		return voices
 
@@ -1545,6 +1954,7 @@ class SynthDriver(BaseSynthDriver):
 		self._voxygen = _VoxygenBackend()
 		self._voxygen.load()
 		self._sapi4 = _Sapi4Backend()
+		self._plugins = _PluginEngineManager()
 		self._sapi4.load()
 
 		available = self._getAvailableVoices()
@@ -1990,6 +2400,12 @@ class SynthDriver(BaseSynthDriver):
 		s4 = getattr(self, "_sapi4", None)
 		if s4 is not None and value in s4.voices:
 			return s4.voices[value]
+		pm = getattr(self, "_plugins", None)
+		if pm is not None:
+			if value not in pm.voices:
+				pm.refresh()
+			if value in pm.voices:
+				return pm.voices[value]
 		return None
 
 	def _set_voice(self, value):
@@ -2060,6 +2476,8 @@ class SynthDriver(BaseSynthDriver):
 				self._voxygen.close()
 			if getattr(self, "_sapi4", None) is not None:
 				self._sapi4.close()
+			if getattr(self, "_plugins", None) is not None:
+				self._plugins.close()
 			if getattr(self, "_nvda_espeak", None) is not None:
 				self._nvda_espeak.close()
 			if self._gnuspeech_dll:
@@ -2498,6 +2916,82 @@ class SynthDriver(BaseSynthDriver):
 					raw = ctypes.string_at(pcm_ptr, n_samples.value * 2)
 				finally:
 					dll.mbrola_museum_free(pcm_ptr)
+				if gen != self._generation:
+					return
+				self._ensure_player(sr.value or 16000)
+				scaled = _scale_pcm16(raw, self.volume)
+				cb = on_done if (i == len(clauses) - 1) else None
+				self._feed_pcm_chunked(scaled, gen, on_done=cb)
+			elif i == len(clauses) - 1 and on_done is not None and gen == self._generation:
+				on_done()
+
+
+	def _synth_almintiq(self, text, params, gen, on_done):
+		voice_name, base_f0 = params
+		dll = self._ensure_mbrola(voice_name)
+		speed = (0.55 + (self.rate / 50.0) * 0.45) if self.rate <= 50 else (1.0 + ((self.rate - 50) / 50.0) * 1.4)
+		pitch_ratio = 0.65 + (self.pitch / 100.0) * 0.7
+		time_ratio = max(0.35, min(2.0, 1.0 / speed))
+
+		clauses = _split_clauses(text, max_chars=220)
+		for i, clause in enumerate(clauses):
+			if gen != self._generation:
+				return
+			pho = _arabic_to_mbrola_pho(clause, base_f0=base_f0)
+			pcm_ptr = ctypes.POINTER(ctypes.c_int16)()
+			n_samples = ctypes.c_int()
+			sr = ctypes.c_int()
+			r = dll.mbrola_museum_synth_pho(
+				pho.encode("ascii", errors="ignore"),
+				time_ratio,
+				pitch_ratio,
+				ctypes.byref(pcm_ptr),
+				ctypes.byref(n_samples),
+				ctypes.byref(sr),
+			)
+			if r == 0 and pcm_ptr and n_samples.value > 0:
+				try:
+					raw = ctypes.string_at(pcm_ptr, n_samples.value * 2)
+				finally:
+					dll.mbrola_museum_free(pcm_ptr)
+				if gen != self._generation:
+					return
+				self._ensure_player(sr.value or 16000)
+				scaled = _scale_pcm16(raw, self.volume)
+				cb = on_done if (i == len(clauses) - 1) else None
+				self._feed_pcm_chunked(scaled, gen, on_done=cb)
+			elif i == len(clauses) - 1 and on_done is not None and gen == self._generation:
+				on_done()
+
+
+	def _synth_plugin(self, text, params, gen, on_done):
+		plugin_id, voice_key = params
+		dll, handle = self._plugins.ensure_loaded(plugin_id)
+		rate = (0.55 + (self.rate / 50.0) * 0.45) if self.rate <= 50 else (1.0 + ((self.rate - 50) / 50.0) * 1.4)
+		pitch = 0.65 + (self.pitch / 100.0) * 0.7
+
+		clauses = _split_clauses(text, max_chars=240)
+		for i, clause in enumerate(clauses):
+			if gen != self._generation:
+				return
+			pcm_ptr = ctypes.POINTER(ctypes.c_int16)()
+			n_samples = ctypes.c_int()
+			sr = ctypes.c_int()
+			r = dll.vv_synth(
+				handle,
+				voice_key.encode("utf-8"),
+				clause.encode("utf-8", errors="ignore"),
+				ctypes.c_float(rate),
+				ctypes.c_float(pitch),
+				ctypes.byref(pcm_ptr),
+				ctypes.byref(n_samples),
+				ctypes.byref(sr),
+			)
+			if r == 0 and pcm_ptr and n_samples.value > 0:
+				try:
+					raw = ctypes.string_at(pcm_ptr, n_samples.value * 2)
+				finally:
+					dll.vv_free(pcm_ptr)
 				if gen != self._generation:
 					return
 				self._ensure_player(sr.value or 16000)
@@ -2979,6 +3473,8 @@ class SynthDriver(BaseSynthDriver):
 						self._synth_flitehts(text, key, gen, on_done)
 					elif engine == "mbrola":
 						self._synth_mbrola(text, key, gen, on_done)
+					elif engine == "almintiq":
+						self._synth_almintiq(text, key, gen, on_done)
 					elif engine == "nvsp":
 						self._synth_nvsp(text, key, gen, on_done)
 					elif engine == "milena":
@@ -3001,6 +3497,8 @@ class SynthDriver(BaseSynthDriver):
 						self._synth_tms5220(text, key, gen, on_done)
 					elif engine == "sapi4":
 						self._synth_sapi4(text, key, gen, on_done)
+					elif engine == "plugin":
+						self._synth_plugin(text, key, gen, on_done)
 
 					if gen == self._generation:
 						self.player.idle()

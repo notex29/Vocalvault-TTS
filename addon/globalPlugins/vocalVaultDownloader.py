@@ -9,10 +9,20 @@ import hashlib
 import json
 import os
 import shutil
+import struct
+import time
 import threading
 import urllib.error
 import urllib.request
 import zipfile
+try:
+	import winsound
+except ImportError:
+	winsound = None
+try:
+	import nvwave
+except ImportError:
+	nvwave = None
 
 try:
 	import addonHandler
@@ -41,8 +51,33 @@ except ImportError:
 
 	log = _FallbackLog()
 
-MANIFEST_URL = "https://huggingface.co/datasets/Notex29/vocalvault-engines/resolve/main/manifest.json"
-USER_AGENT = "VocalVault-Downloader/5.8 (NVDA)"
+MANIFEST_URL = "https://huggingface.co/datasets/Notex29/vocalvault-engines/resolve/main/manifest_v2.json"
+USER_AGENT = "VocalVault-Downloader/5.9 (NVDA)"
+
+
+def _get_installed_addon_version(default="5.9.0"):
+	try:
+		mani = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "manifest.ini")
+		if os.path.isfile(mani):
+			with open(mani, "r", encoding="utf-8") as f:
+				for line in f:
+					if line.strip().lower().startswith("version"):
+						parts = line.split("=", 1)
+						if len(parts) == 2 and parts[1].strip():
+							return parts[1].strip()
+	except Exception:
+		pass
+	return default
+
+
+def _parse_version_tuple(v):
+	nums = []
+	for part in str(v or "0").split("."):
+		digits = "".join(ch for ch in part if ch.isdigit())
+		nums.append(int(digits) if digits else 0)
+	while len(nums) < 3:
+		nums.append(0)
+	return tuple(nums[:3])
 SEGMENT_THRESHOLD = 1024 * 1024  # 1 MB: use multi-threaded HTTP Range segments above this size
 NUM_SEGMENTS = 4
 MAX_PARALLEL_ENGINES = 3
@@ -84,11 +119,21 @@ def _http_request(url, headers=None, method="GET", timeout=30):
 class ResumableEngineDownloader:
 	"""Multi-threaded, HTTP Range resumable downloader & extractor for VocalVault engine packs."""
 
-	def __init__(self, engines_dir=None, manifest_url=MANIFEST_URL):
+	def __init__(self, engines_dir=None, manifest_url=MANIFEST_URL, addon_version=None):
 		self.engines_dir = engines_dir or get_user_engines_dir()
 		os.makedirs(self.engines_dir, exist_ok=True)
 		self.manifest_url = manifest_url
-		self._cache_path = os.path.join(self.engines_dir, ".manifest_cache.json")
+		self.addon_version = addon_version or _get_installed_addon_version()
+		self._cache_path = os.path.join(self.engines_dir, ".manifest_cache_v2.json")
+
+	def _filter_by_version(self, data):
+		cur = _parse_version_tuple(self.addon_version)
+		filtered = dict(data)
+		filtered["engines"] = [
+			e for e in data.get("engines", [])
+			if _parse_version_tuple(e.get("min_addon_version", "0.0.0")) <= cur
+		]
+		return filtered
 
 	def fetch_manifest(self):
 		try:
@@ -100,11 +145,11 @@ class ResumableEngineDownloader:
 					json.dump(data, f, indent=2, ensure_ascii=False)
 			except Exception:
 				pass
-			return data
+			return self._filter_by_version(data)
 		except Exception:
 			if os.path.isfile(self._cache_path):
 				with open(self._cache_path, "r", encoding="utf-8") as f:
-					return json.load(f)
+					return self._filter_by_version(json.load(f))
 			raise
 
 	def is_installed(self, entry):
@@ -363,6 +408,12 @@ if wx is not None and globalPluginHandler is not None:
 			self._worker_thread = None
 			self._downloading = False
 			self._engine_progress = {}
+			self._preview_player = None
+			self._preview_playing = False
+			self._preview_paused = False
+			self._preview_pause_ev = threading.Event()
+			self._preview_pause_ev.set()
+			self._preview_gen = 0
 
 			main_sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -390,10 +441,16 @@ if wx is not None and globalPluginHandler is not None:
 			self.btn_download_all = wx.Button(self, label=_("Download &All"))
 			self.btn_pause = wx.Button(self, label=_("&Pause / Stop"))
 			self.btn_remove = wx.Button(self, label=_("&Remove Selected"))
+			self.btn_test_voice = wx.Button(self, label=_("&Test Voice"))
+			self.btn_test_all = wx.Button(self, label=_("Test A&ll Voices"))
+			self.btn_pause_preview = wx.Button(self, label=_("Pa&use Preview"))
 			btn_sizer1.Add(self.btn_download, 0, wx.RIGHT, 6)
 			btn_sizer1.Add(self.btn_download_all, 0, wx.RIGHT, 6)
 			btn_sizer1.Add(self.btn_pause, 0, wx.RIGHT, 6)
-			btn_sizer1.Add(self.btn_remove, 0)
+			btn_sizer1.Add(self.btn_remove, 0, wx.RIGHT, 6)
+			btn_sizer1.Add(self.btn_test_voice, 0, wx.RIGHT, 6)
+			btn_sizer1.Add(self.btn_test_all, 0, wx.RIGHT, 6)
+			btn_sizer1.Add(self.btn_pause_preview, 0)
 			main_sizer.Add(btn_sizer1, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
 			btn_sizer2 = wx.BoxSizer(wx.HORIZONTAL)
@@ -413,6 +470,14 @@ if wx is not None and globalPluginHandler is not None:
 			self.btn_download_all.Bind(wx.EVT_BUTTON, self._on_download_all)
 			self.btn_pause.Bind(wx.EVT_BUTTON, self._on_pause)
 			self.btn_remove.Bind(wx.EVT_BUTTON, self._on_remove_selected)
+			self.btn_test_voice.Bind(wx.EVT_BUTTON, self._on_test_voice_button)
+			self.btn_test_all.Bind(wx.EVT_BUTTON, self._on_test_all_button)
+			self.btn_pause_preview.Bind(wx.EVT_BUTTON, self._on_toggle_pause_preview)
+			self.list_ctrl.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_item_context_menu)
+			self.list_ctrl.Bind(wx.EVT_CONTEXT_MENU, self._on_item_context_menu)
+			self.list_ctrl.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._update_button_states())
+			self.list_ctrl.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda _e: self._update_button_states())
+			self.list_ctrl.Bind(wx.EVT_LIST_ITEM_FOCUSED, lambda _e: self._update_button_states())
 			self.btn_open_dir.Bind(wx.EVT_BUTTON, self._on_open_folder)
 			self.btn_refresh.Bind(wx.EVT_BUTTON, self._on_refresh)
 			self.btn_close.Bind(wx.EVT_BUTTON, self._on_close)
@@ -423,11 +488,42 @@ if wx is not None and globalPluginHandler is not None:
 
 		def _set_busy(self, busy):
 			self._downloading = busy
-			self.btn_download.Enable(not busy)
-			self.btn_download_all.Enable(not busy)
-			self.btn_remove.Enable(not busy)
 			self.btn_refresh.Enable(not busy)
-			self.btn_pause.Enable(busy)
+			self._update_button_states()
+
+		def _update_button_states(self):
+			sel_entries = [self.engines[i] for i in self._get_selected_indices() if i < len(self.engines)]
+			focused = self._get_focused_entry()
+			check_entries = sel_entries if sel_entries else ([focused] if focused else [])
+			any_installed = any(self.downloader.is_installed(e) for e in check_entries)
+			any_not_installed = any(not self.downloader.is_installed(e) for e in check_entries)
+			any_missing_global = any(not self.downloader.is_installed(e) for e in self.engines)
+
+			can_dl = (not self._downloading) and any_not_installed
+			can_dl_all = (not self._downloading) and any_missing_global
+			can_pause_dl = self._downloading
+			can_remove = (not self._downloading) and any_installed
+			previews = (focused.get("previews") or []) if focused else []
+			has_previews = len(previews) >= 1
+			has_multi_previews = len(previews) > 1
+			show_pause_prev = self._preview_playing
+
+			for btn, visible in (
+				(self.btn_download, can_dl),
+				(self.btn_download_all, can_dl_all),
+				(self.btn_pause, can_pause_dl),
+				(self.btn_remove, can_remove),
+				(self.btn_test_voice, has_previews),
+				(self.btn_test_all, has_multi_previews),
+				(self.btn_pause_preview, show_pause_prev),
+			):
+				btn.Enable(visible)
+				btn.Show(visible)
+			if show_pause_prev:
+				self.btn_pause_preview.SetLabel(
+					_("Res&ume Preview") if self._preview_paused else _("Pa&use Preview")
+				)
+			self.Layout()
 
 		def _status_text_for(self, entry):
 			eid = entry["id"]
@@ -452,6 +548,7 @@ if wx is not None and globalPluginHandler is not None:
 				self.list_ctrl.SetItem(row, 3, self._status_text_for(entry))
 				if entry["id"] in selected_ids:
 					self.list_ctrl.Select(row)
+			self._update_button_states()
 
 		def _update_row_status(self, eng_id, text):
 			self._engine_progress[eng_id] = text
@@ -612,7 +709,334 @@ if wx is not None and globalPluginHandler is not None:
 		def _on_refresh(self, evt):
 			self._load_catalog_async()
 
+
+		def _get_focused_entry(self):
+			idx = self.list_ctrl.GetFocusedItem()
+			if idx == -1:
+				sel = self._get_selected_indices()
+				idx = sel[0] if sel else -1
+			if 0 <= idx < len(self.engines):
+				return self.engines[idx]
+			return None
+
+		def _stop_preview(self):
+			self._preview_gen += 1
+			self._preview_playing = False
+			self._preview_paused = False
+			self._preview_pause_ev.set()
+			p = self._preview_player
+			self._preview_player = None
+			if p is not None:
+				try:
+					p.stop()
+					p.close()
+				except Exception:
+					pass
+			if winsound is not None:
+				try:
+					winsound.PlaySound(None, winsound.SND_PURGE)
+				except Exception:
+					pass
+
+		def _on_toggle_pause_preview(self, evt=None):
+			if not self._preview_playing:
+				return
+			self._preview_paused = not self._preview_paused
+			p = self._preview_player
+			if p is not None:
+				try:
+					p.pause(self._preview_paused)
+				except Exception:
+					pass
+			if self._preview_paused:
+				self._preview_pause_ev.clear()
+				self.status_lbl.SetLabel(_("Preview paused."))
+			else:
+				self._preview_pause_ev.set()
+				self.status_lbl.SetLabel(_("Preview resumed."))
+			self._update_button_states()
+
+		def _preview_cache_path(self, url):
+			cache_dir = os.path.join(self.downloader.engines_dir, ".preview_cache")
+			os.makedirs(cache_dir, exist_ok=True)
+			key = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+			return os.path.join(cache_dir, f"{key}.wav")
+
+		def _open_wave_player(self, channels, sr, bps):
+			prev = self._preview_player
+			if prev is not None:
+				try:
+					prev.stop()
+					prev.close()
+				except Exception:
+					pass
+				self._preview_player = None
+			if nvwave is None or not hasattr(nvwave, "WavePlayer"):
+				return None
+			try:
+				player = nvwave.WavePlayer(channels=channels, samplesPerSec=sr, bitsPerSample=bps)
+			except TypeError:
+				player = nvwave.WavePlayer(channels, sr, bps)
+			self._preview_player = player
+			return player
+
+		def _stream_single_wav(self, gen, vname, url):
+			"""Stream a WAV file chunk-by-chunk directly into nvwave.WavePlayer while caching to disk."""
+			wav_path = self._preview_cache_path(url)
+			use_cache = os.path.isfile(wav_path) and os.path.getsize(wav_path) > 44
+
+			def _wait_unpaused():
+				while self._preview_paused and gen == self._preview_gen:
+					self._preview_pause_ev.wait(0.1)
+				return gen == self._preview_gen
+
+			if not _wait_unpaused():
+				return False
+
+			stream = None
+			cache_f = None
+			tmp_p = wav_path + ".tmp"
+			try:
+				if use_cache:
+					stream = open(wav_path, "rb")
+				else:
+					req = _http_request(url, timeout=15)
+					stream = urllib.request.urlopen(req, timeout=15)
+					cache_f = open(tmp_p, "wb")
+
+				# Read 44-byte RIFF/WAV header incrementally
+				hdr = b""
+				while len(hdr) < 44:
+					if gen != self._preview_gen:
+						return False
+					chunk = stream.read(44 - len(hdr))
+					if not chunk:
+						break
+					hdr += chunk
+				if len(hdr) < 44 or hdr[:4] != b"RIFF":
+					raise RuntimeError("Invalid WAV header")
+				if cache_f is not None:
+					cache_f.write(hdr)
+
+				channels = struct.unpack_from("<H", hdr, 22)[0] or 1
+				sr = struct.unpack_from("<I", hdr, 24)[0] or 16000
+				bps = struct.unpack_from("<H", hdr, 34)[0] or 16
+				frame_align = max(1, channels * (bps // 8))
+
+				player = self._open_wave_player(channels, sr, bps)
+				wx.CallAfter(self.status_lbl.SetLabel, _("Playing preview: {name}").format(name=vname))
+
+				if player is None:
+					# Fallback if WavePlayer unavailable: finish saving and play via winsound
+					while gen == self._preview_gen:
+						data = stream.read(8192)
+						if not data:
+							break
+						if cache_f is not None:
+							cache_f.write(data)
+					if cache_f is not None:
+						cache_f.close(); cache_f = None
+						os.replace(tmp_p, wav_path)
+					if gen == self._preview_gen and winsound is not None:
+						winsound.PlaySound(wav_path, winsound.SND_FILENAME)
+					return gen == self._preview_gen
+
+				leftover = b""
+				while gen == self._preview_gen:
+					if not _wait_unpaused():
+						return False
+					data = stream.read(4096)
+					if not data:
+						break
+					if cache_f is not None:
+						cache_f.write(data)
+					buf = leftover + data
+					rem = len(buf) % frame_align
+					if rem:
+						leftover = buf[-rem:]
+						buf = buf[:-rem]
+					else:
+						leftover = b""
+					if buf and gen == self._preview_gen:
+						player.feed(buf)
+
+				if cache_f is not None:
+					cache_f.close(); cache_f = None
+					if gen == self._preview_gen:
+						os.replace(tmp_p, wav_path)
+					else:
+						try:
+							os.remove(tmp_p)
+						except OSError:
+							pass
+
+				if gen == self._preview_gen:
+					player.idle()
+				return gen == self._preview_gen
+			finally:
+				if stream is not None:
+					try:
+						stream.close()
+					except Exception:
+						pass
+				if cache_f is not None:
+					try:
+						cache_f.close()
+					except Exception:
+						pass
+					if os.path.isfile(tmp_p):
+						try:
+							os.remove(tmp_p)
+						except OSError:
+							pass
+
+		def _play_previews_async(self, entry, preview_list):
+			if not preview_list:
+				return
+			self._stop_preview()
+			gen = self._preview_gen
+			self._preview_playing = True
+			self._preview_paused = False
+			self._preview_pause_ev.set()
+			self._update_button_states()
+
+			first_name = preview_list[0].get("name", entry.get("name", ""))
+			self.status_lbl.SetLabel(_("Streaming preview: {name}...").format(name=first_name))
+
+			def _run():
+				try:
+					for idx, item in enumerate(preview_list):
+						if gen != self._preview_gen:
+							return
+						url = item.get("url", "")
+						vname = item.get("name", entry.get("name", ""))
+						if not url:
+							continue
+						ok = self._stream_single_wav(gen, vname, url)
+						if not ok:
+							return
+						if idx < len(preview_list) - 1 and gen == self._preview_gen:
+							time.sleep(0.25)
+				except Exception as e:
+					log.error("VocalVault preview stream error: %s" % e)
+					if gen == self._preview_gen:
+						wx.CallAfter(self.status_lbl.SetLabel, _("Preview error: {err}").format(err=e))
+				finally:
+					if gen == self._preview_gen:
+						wx.CallAfter(self._on_preview_finished, gen)
+
+			threading.Thread(target=_run, daemon=True).start()
+
+		def _on_preview_finished(self, gen):
+			if not self or gen != self._preview_gen:
+				return
+			self._preview_playing = False
+			self._preview_paused = False
+			self._preview_pause_ev.set()
+			p = self._preview_player
+			self._preview_player = None
+			if p is not None:
+				try:
+					p.close()
+				except Exception:
+					pass
+			self._update_button_states()
+
+		def _on_test_voice_button(self, evt):
+			entry = self._get_focused_entry()
+			if not entry:
+				return
+			previews = entry.get("previews") or []
+			if not previews:
+				return
+			if len(previews) == 1:
+				self._play_previews_async(entry, [previews[0]])
+				return
+			menu = wx.Menu()
+			for p in previews:
+				item = menu.Append(wx.ID_ANY, p["name"])
+				menu.Bind(wx.EVT_MENU, lambda _e, en=entry, pr=p: self._play_previews_async(en, [pr]), item)
+			self.PopupMenu(menu)
+			menu.Destroy()
+
+		def _on_test_all_button(self, evt):
+			entry = self._get_focused_entry()
+			if not entry:
+				return
+			previews = entry.get("previews") or []
+			if previews:
+				self._play_previews_async(entry, previews)
+
+		def _on_item_context_menu(self, evt):
+			entry = self._get_focused_entry()
+			if not entry:
+				return
+			menu = wx.Menu()
+			installed = self.downloader.is_installed(entry)
+			partial = self.downloader.partial_progress(entry)
+
+			if self._downloading:
+				pause_item = menu.Append(wx.ID_ANY, _("&Pause / Stop Download"))
+				menu.Bind(wx.EVT_MENU, self._on_pause, pause_item)
+			else:
+				if installed:
+					rem_item = menu.Append(wx.ID_ANY, _("&Remove"))
+					menu.Bind(wx.EVT_MENU, lambda _e, en=entry: self._remove_entries([en]), rem_item)
+				else:
+					dl_label = _("&Resume Download") if partial is not None else _("&Download")
+					dl_item = menu.Append(wx.ID_ANY, dl_label)
+					menu.Bind(wx.EVT_MENU, lambda _e, en=entry: self._start_downloads([en]), dl_item)
+
+			previews = entry.get("previews") or []
+			if previews:
+				menu.AppendSeparator()
+				if len(previews) == 1:
+					test_item = menu.Append(wx.ID_ANY, _("&Test Voice"))
+					menu.Bind(wx.EVT_MENU, lambda _e, en=entry, pr=previews[0]: self._play_previews_async(en, [pr]), test_item)
+				else:
+					sub = wx.Menu()
+					for p in previews:
+						sub_item = sub.Append(wx.ID_ANY, p["name"])
+						menu.Bind(wx.EVT_MENU, lambda _e, en=entry, pr=p: self._play_previews_async(en, [pr]), sub_item)
+					menu.AppendSubMenu(sub, _("&Test Voice"))
+					all_item = menu.Append(wx.ID_ANY, _("Test A&ll Voices"))
+					menu.Bind(wx.EVT_MENU, lambda _e, en=entry, prs=previews: self._play_previews_async(en, prs), all_item)
+
+			if self._preview_playing:
+				pause_prev_lbl = _("Res&ume Preview") if self._preview_paused else _("Pa&use Preview")
+				pause_prev_item = menu.Append(wx.ID_ANY, pause_prev_lbl)
+				menu.Bind(wx.EVT_MENU, self._on_toggle_pause_preview, pause_prev_item)
+
+			menu.AppendSeparator()
+			open_item = menu.Append(wx.ID_ANY, _("&Open Engines Folder"))
+			menu.Bind(wx.EVT_MENU, self._on_open_folder, open_item)
+
+			self.PopupMenu(menu)
+			menu.Destroy()
+
+		def _remove_entries(self, entries):
+			if not entries:
+				return
+			names = ", ".join(e["name"] for e in entries)
+			dlg = wx.MessageDialog(
+				self,
+				_("Remove downloaded engine(s): {names}?").format(names=names),
+				_("Confirm Removal"),
+				wx.YES_NO | wx.ICON_QUESTION,
+			)
+			try:
+				if dlg.ShowModal() != wx.ID_YES:
+					return
+			finally:
+				dlg.Destroy()
+			for e in entries:
+				self.downloader.remove_engine(e)
+				self._engine_progress.pop(e["id"], None)
+			self._populate_list()
+			self.status_lbl.SetLabel(_("Removed selected engine(s). Restart NVDA if voices are still cached."))
+
 		def _on_close(self, evt):
+			self._stop_preview()
 			if self._downloading:
 				self._cancel_event.set()
 			self.Destroy()
