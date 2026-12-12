@@ -4,7 +4,7 @@
 
 ## Motivation
 
-Speech synthesis has nearly fifty years of history—from 1978 Speak & Spell hardware chips and 1980 arcade boards to 1982 home computers, 1990s physical vocal-tract models, university diphone systems, early mobile voices, and 32-bit Windows engines that generations of screen-reader users relied on.
+Speech synthesis has nearly fifty years of history from 1978 Speak & Spell hardware chips and 1980 arcade boards to 1982 home computers, 1990s physical vocal-tract models, university diphone systems, early mobile voices, and 32-bit Windows engines that generations of screen-reader users relied on.
 
 Over time, old sites vanish, upstream code stops building on current compilers, and platform shifts leave older engines behind. When NVDA moved to 64-bit, 32-bit synthesizers stopped loading in-process, while many older hardware and research engines had never been available in NVDA at all.
 
